@@ -1,6 +1,6 @@
+import PersonImage from '../components/PersonImage';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Alert, Linking, Modal, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -20,8 +20,6 @@ import { colors, shadows, spacing } from '../theme';
 import { fs, scale as s, useTopPadding } from '../utils/responsive';
 import { usePatientData } from '../context/PatientDataContext';
 
-const PATIENT_AVATAR = require('../../assets/patientimage.png');
-const DOCTOR_AVATAR = require('../../assets/treatmentdocotor.png');
 const BRAND = '#BF824F';
 
 const STATUS_STYLE = {
@@ -51,16 +49,14 @@ function endTimeFromStart(time = '09:30 AM', minutes = 60) {
   const total = hour * 60 + mins + minutes;
   const endHour24 = Math.floor(total / 60) % 24;
   const endMin = total % 60;
-  const endPeriod = endHour24 >= 12 ? 'Pm' : 'Am';
+  const endPeriod = endHour24 >= 12 ? 'PM' : 'AM';
   let endHour = endHour24 % 12;
   if (endHour === 0) endHour = 12;
   return `${endHour}:${String(endMin).padStart(2, '0')} ${endPeriod}`;
 }
 
-function formatTimeLabel(time = '09:30 AM') {
-  return String(time)
-    .replace(/\s*AM$/i, ' Am')
-    .replace(/\s*PM$/i, ' Pm');
+function formatTimeLabel(time = '') {
+  return String(time).replace(/\b(am|pm)\b/i, (period) => period.toUpperCase());
 }
 
 function formatDateLabel(value) {
@@ -301,16 +297,12 @@ export default function PatientAppointmentDetailScreen() {
           {/* Treatment summary */}
           <Card style={{ marginTop: s(18) }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Image
-                source={user?.photoUrl ? { uri: user.photoUrl } : PATIENT_AVATAR}
-                contentFit="cover"
-                style={{
+              <PersonImage uri={user.photoUrl} style={{
                   width: s(48),
                   height: s(48),
                   borderRadius: s(24),
                   backgroundColor: colors.fieldAlt,
-                }}
-              />
+                }} />
               <View style={{ marginLeft: s(12), flex: 1 }}>
                 <Text style={{ fontSize: fs(14), fontWeight: '700', color: colors.ink }}>
                   {treatment}
@@ -348,16 +340,12 @@ export default function PatientAppointmentDetailScreen() {
           <SectionTitle title="Selected Doctor" />
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Image
-                source={DOCTOR_AVATAR}
-                contentFit="cover"
-                style={{
+              <PersonImage style={{
                   width: s(46),
                   height: s(46),
                   borderRadius: s(23),
                   backgroundColor: colors.fieldAlt,
-                }}
-              />
+                }} />
               <View style={{ flex: 1, marginLeft: s(12), marginRight: s(8) }}>
                 <Text style={{ fontSize: fs(13), fontWeight: '700', color: colors.ink }}>
                   {doctorName}

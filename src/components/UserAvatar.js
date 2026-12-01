@@ -1,30 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Image } from 'expo-image';
+import PersonImage from './PersonImage';
 
-const FALLBACK = require('../../assets/userprofile.png');
-
+/** The signed-in user's photo, or a neutral person icon when they have none. */
 export default function UserAvatar({ uri, size = 40, style }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [uri]);
-
-  const source = uri && !failed ? { uri } : FALLBACK;
-
-  return (
-    <Image
-      source={source}
-      placeholder={FALLBACK}
-      recyclingKey={uri}
-      contentFit="cover"
-      transition={150}
-      cachePolicy="memory-disk"
-      onError={() => setFailed(true)}
-      style={[
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: '#F4EEE8' },
-        style,
-      ]}
-    />
-  );
+  return <PersonImage uri={uri} style={[{ width: size, height: size, borderRadius: size / 2 }, style]} />;
 }

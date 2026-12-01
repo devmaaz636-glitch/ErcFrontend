@@ -1,3 +1,4 @@
+import PersonImage from '../components/PersonImage';
 import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -285,11 +286,7 @@ export default function CreatePatientProfileScreen() {
             style={{ alignSelf: 'center', alignItems: 'center', marginBottom: s(10) }}
           >
             <View>
-              <Image
-                source={photoUrl ? { uri: photoUrl } : require('../../assets/userprofile.png')}
-                contentFit="cover"
-                style={{ width: s(84), height: s(84), borderRadius: s(42) }}
-              />
+              <PersonImage uri={photoUrl} style={{ width: s(84), height: s(84), borderRadius: s(42) }} />
               <View
                 style={{
                   position: 'absolute',

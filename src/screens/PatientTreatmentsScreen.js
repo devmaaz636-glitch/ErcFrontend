@@ -1,3 +1,4 @@
+import { treatmentSource } from '../lib/media';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -238,7 +239,7 @@ function TreatmentCard({ item, width, height, onPress }) {
       accessibilityRole="button"
       accessibilityLabel={`View ${item.title || item.name}`}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         width,
         height,
         marginBottom: 0,
@@ -248,8 +249,7 @@ function TreatmentCard({ item, width, height, onPress }) {
         borderWidth: 1.5,
         borderColor: 'rgba(255,255,255,1)',
         ...CARD_SHADOW,
-        opacity: pressed ? 0.97 : 1,
-      })}
+      }}
     >
       {/* Clip media only — elevation stays on outer white frame. */}
       <View
@@ -262,7 +262,7 @@ function TreatmentCard({ item, width, height, onPress }) {
         }}
       >
         <Image
-          source={TREATMENT_IMAGE}
+          source={treatmentSource(item, TREATMENT_IMAGE)}
           contentFit="cover"
           style={{ width: mediaW, height: mediaH }}
         />
@@ -483,12 +483,12 @@ export default function PatientTreatmentsScreen() {
             All Treatments
           </Text>
 
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              marginBottom: s(20),
-            }}
+          {/* Scrolls: managers can add departments beyond the first four. */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ marginBottom: s(20), flexGrow: 0 }}
+            contentContainerStyle={{ gap: categoryGap }}
           >
             {categories.map((item) => (
               <CategoryChip
@@ -499,7 +499,7 @@ export default function PatientTreatmentsScreen() {
                 onPress={() => setCategory(item.id)}
               />
             ))}
-          </View>
+          </ScrollView>
 
           <Text
             allowFontScaling={false}

@@ -171,15 +171,14 @@ export default function MoreTabScreen() {
                 accessibilityLabel="Close more menu"
                 onPress={onClose}
                 hitSlop={10}
-                style={({ pressed }) => ({
+                style={{
                   width: s(30),
                   height: s(30),
                   borderRadius: s(15),
                   backgroundColor: ICON_BG,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  opacity: pressed ? 0.6 : 1,
-                })}
+                }}
               >
                 <Ionicons name="close" size={s(16)} color={TEXT_COLOR} />
               </Pressable>

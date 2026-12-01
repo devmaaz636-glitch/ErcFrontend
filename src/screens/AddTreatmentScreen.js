@@ -1,3 +1,4 @@
+import { mediaUrl, uploadImage } from '../lib/media';
 import { useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -76,7 +77,7 @@ function FieldLabel({ children }) {
 function RoundedInput({
   value,
   onChangeText,
-  placeholder = 'Enter here',
+  placeholder = 'Select',
   keyboardType = 'default',
   editable = true,
   onPress,
@@ -273,7 +274,7 @@ export default function AddTreatmentScreen() {
         session: String(session).trim(),
         unit: String(session).trim(),
         sessions: sessionCount,
-        imageUri: imageUri || null,
+        imageUri: await uploadImage(imageUri),
       };
       const saved = editing
         ? await updateManagerTreatment(seed.id, payload)
@@ -347,7 +348,7 @@ export default function AddTreatmentScreen() {
 
             <View style={{ marginTop: s(22) }}>
               <FieldLabel>Treatment Name</FieldLabel>
-              <RoundedInput value={name} onChangeText={setName} />
+              <RoundedInput value={name} onChangeText={setName} placeholder="e.g. Laser Hair Removal" />
             </View>
 
             <View style={{ marginTop: s(16) }}>
@@ -377,7 +378,7 @@ export default function AddTreatmentScreen() {
               <FieldLabel>Treatment Department</FieldLabel>
               <RoundedInput
                 value={department}
-                placeholder="Enter here"
+                placeholder="Select department"
                 editable={false}
                 showChevron
                 onPress={() => {
@@ -413,7 +414,7 @@ export default function AddTreatmentScreen() {
                 }}
               >
                 {imageUri ? (
-                  <Image source={{ uri: imageUri }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
+                  <Image source={{ uri: mediaUrl(imageUri) || imageUri }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
                 ) : (
                   <View style={{ alignItems: 'center' }}>
                     <View
@@ -454,7 +455,7 @@ export default function AddTreatmentScreen() {
                 value={price}
                 onChangeText={setPrice}
                 keyboardType="decimal-pad"
-                placeholder={`Enter here (${currency})`}
+                placeholder={`Amount in ${currency}`}
               />
             </View>
 
@@ -462,7 +463,7 @@ export default function AddTreatmentScreen() {
               <FieldLabel>Treatment Duration</FieldLabel>
               <RoundedInput
                 value={duration}
-                placeholder="Enter here"
+                placeholder="Select duration"
                 editable={false}
                 showChevron
                 onPress={() => {
@@ -487,7 +488,7 @@ export default function AddTreatmentScreen() {
               <FieldLabel>Treatment Session</FieldLabel>
               <RoundedInput
                 value={session}
-                placeholder="Enter here"
+                placeholder="Select sessions"
                 editable={false}
                 showChevron
                 onPress={() => {

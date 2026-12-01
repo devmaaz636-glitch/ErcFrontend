@@ -1,3 +1,4 @@
+import { treatmentSource } from '../lib/media';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,7 +7,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from '../components/AppText';
 import { IconCircleButton, NotificationBellButton } from '../components/ui';
-import { treatmentDoctorImage } from '../lib/doctorMedia';
+import PersonImage from '../components/PersonImage';
 import { usePatientData } from '../context/PatientDataContext';
 import { navigateRoot } from '../navigation/tabRoutes';
 import { colors, spacing } from '../theme';
@@ -86,16 +87,7 @@ function DoctorCard({ doctor, onPress }) {
         marginBottom: s(12),
       }}
     >
-      <Image
-        source={treatmentDoctorImage}
-        contentFit="cover"
-        style={{
-          width: s(76),
-          height: s(76),
-          borderRadius: s(38),
-          backgroundColor: '#E7D7C8',
-        }}
-      />
+      <PersonImage uri={doctor.photo} style={{ width: s(76), height: s(76), borderRadius: s(38) }} />
       <Text
         allowFontScaling={false}
         numberOfLines={1}
@@ -153,8 +145,6 @@ export default function PatientTreatmentDetailScreen() {
     navigateRoot(navigation, 'DoctorDetail', {
       doctor: {
         ...doctor,
-        photo: null,
-        photoKey: 'treatmentdocotor',
       },
       doctorId: doctor.id,
       treatment: item,
@@ -232,7 +222,7 @@ export default function PatientTreatmentDetailScreen() {
           </View>
 
           <Image
-            source={HERO_IMAGE}
+            source={treatmentSource(item, HERO_IMAGE)}
             contentFit="cover"
             style={{
               width: '100%',

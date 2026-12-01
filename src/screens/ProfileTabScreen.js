@@ -1,6 +1,6 @@
+import PersonImage from '../components/PersonImage';
 import { useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Image } from 'expo-image';
 import {
   ActivityIndicator,
   Alert,
@@ -26,7 +26,6 @@ import { scale as s, useTopPadding } from '../utils/responsive';
 
 const REMEMBER_KEY = '@erc/remembered-email';
 
-const doctorProfileImage = require('../../assets/doctorimg.png');
 
 // If the network is slow or down, stop waiting for the server after this long
 // and finish logging out locally.
@@ -293,11 +292,7 @@ export default function ProfileTabScreen() {
 
           <View style={{ alignItems: 'center', marginTop: 18 }}>
             {isDoctor && !user.photoUrl ? (
-              <Image
-                source={doctorProfileImage}
-                contentFit="cover"
-                style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: colors.fieldAlt }}
-              />
+              <PersonImage style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: colors.fieldAlt }} />
             ) : (
               <UserAvatar uri={user.photoUrl} size={104} />
             )}

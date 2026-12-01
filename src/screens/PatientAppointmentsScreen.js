@@ -1,6 +1,6 @@
+import PersonImage from '../components/PersonImage';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -23,7 +23,6 @@ import { useRefreshOnFocus } from '../hooks/useRefreshOnFocus';
 const TAB_EASE = Easing.out(Easing.quad);
 const TAB_DURATION = 160;
 
-const PATIENT_AVATAR = require('../../assets/patientimage.png');
 const CARD_BG = '#BF824F';
 
 const TABS = [
@@ -208,16 +207,12 @@ function AppointmentCard({ item, onView, photoUrl }) {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-        <Image
-          source={photoUrl ? { uri: photoUrl } : PATIENT_AVATAR}
-          contentFit="cover"
-          style={{
+        <PersonImage uri={photoUrl} style={{
             width: s(46),
             height: s(46),
             borderRadius: s(23),
             backgroundColor: colors.fieldAlt,
-          }}
-        />
+          }} />
         <View style={{ flex: 1, marginLeft: s(10), marginRight: s(8) }}>
           <Text style={{ fontSize: fs(14), fontWeight: '700', color: colors.ink }}>{item.patientName || item.name || 'My appointment'}</Text>
           <Text style={{ marginTop: 3, fontSize: fs(11), color: colors.desc }}>

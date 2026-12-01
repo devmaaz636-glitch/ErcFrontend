@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import BottomTabBar from '../components/BottomTabBar';
 import MoreMenuDrawer from '../components/MoreMenuDrawer';
 import ManagerHomeScreen from '../screens/ManagerHomeScreen';
-import AppointmentsTabScreen from '../screens/AppointmentsTabScreen';
+import ManagerAppointmentsScreen from '../screens/ManagerAppointmentsScreen';
 import TreatmentsTabScreen from '../screens/TreatmentsTabScreen';
 import DoctorsTabScreen from '../screens/DoctorsTabScreen';
 import { colors } from '../theme';
@@ -47,7 +47,7 @@ function ManagerTabsInner() {
         <Tab.Screen name="Home" component={ManagerHomeScreen} options={{ title: 'Home' }} />
         <Tab.Screen
           name="AppointmentsTab"
-          component={AppointmentsTabScreen}
+          component={ManagerAppointmentsScreen}
           options={{ title: 'Appointments' }}
         />
         <Tab.Screen

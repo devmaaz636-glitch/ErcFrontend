@@ -71,7 +71,7 @@ export default function DoctorPatientsScreen() {
             <PersonCard
               key={patient.uid}
               name={patient.name}
-              line={`${patient.treatment} · ${patient.visits} completed visit${patient.visits === 1 ? '' : 's'}`}
+              line={`${patient.treatment} · ${patient.visits} visit${patient.visits === 1 ? '' : 's'}`}
               subline={`${isActive(patient) ? 'Next' : 'Last'}: ${patient.dateLabel} · ${patient.time}`}
               status={patient.status}
               onPress={() => navigation.navigate('DoctorReviewHistory', { appointmentId: patient.appointmentId })}

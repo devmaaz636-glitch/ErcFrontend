@@ -1,3 +1,5 @@
+import { treatmentSource } from '../lib/media';
+import PersonImage from '../components/PersonImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -29,7 +31,6 @@ import { fs, scale as s, useTopPadding } from '../utils/responsive';
 
 const PROMO_CARD = require('../../assets/patientcard.png');
 const TREATMENT_IMAGE = require('../../assets/treamntpateint.png');
-const PATIENT_AVATAR = require('../../assets/patientimage.png');
 const CARD_BG = '#BF824F';
 
 function LaserTreatmentIcon({ color, size = 28 }) {
@@ -461,16 +462,12 @@ export default function PatientHomeScreen() {
               {user?.photoUrl ? (
                 <UserAvatar uri={user.photoUrl} size={s(46)} />
               ) : (
-                <Image
-                  source={PATIENT_AVATAR}
-                  contentFit="cover"
-                  style={{
+                <PersonImage style={{
                     width: s(46),
                     height: s(46),
                     borderRadius: s(23),
                     backgroundColor: colors.fieldAlt,
-                  }}
-                />
+                  }} />
               )}
               <View style={{ marginLeft: s(10), flex: 1, minWidth: 0 }}>
                 <Text
@@ -646,7 +643,7 @@ export default function PatientHomeScreen() {
             }}
           >
             <Image
-              source={TREATMENT_IMAGE}
+              source={treatmentSource(featured, TREATMENT_IMAGE)}
               contentFit="cover"
               style={{ width: '100%', height: s(240), borderRadius: s(10) }}
             />
@@ -779,7 +776,7 @@ export default function PatientHomeScreen() {
                       }}
                     >
                       <Text style={{ fontSize: fs(10), fontWeight: '600', color: CARD_BG }}>
-                        {upcoming ? 'Upcoming' : 'Due'}
+                        {upcoming ? (plan.next?.status === 'pending' ? 'Pending' : 'Confirmed') : 'Due'}
                       </Text>
                     </View>
                   </View>

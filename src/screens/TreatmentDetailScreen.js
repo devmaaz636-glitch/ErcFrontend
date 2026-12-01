@@ -1,3 +1,5 @@
+import { treatmentSource } from '../lib/media';
+import PersonImage from '../components/PersonImage';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -144,16 +146,12 @@ function DoctorCard({ doctor, onViewDetails }) {
         alignItems: 'center',
       }}
     >
-      <Image
-        source={doctorPhotoSource(doctor, { preferTreatmentAsset: true })}
-        contentFit="cover"
-        style={{
+      <PersonImage uri={doctor?.photo || doctor?.photoUrl} style={{
           width: s(72),
           height: s(72),
           borderRadius: s(36),
           backgroundColor: '#E8D5C4',
-        }}
-      />
+        }} />
       <Text
         style={{
           marginTop: s(10),
@@ -274,7 +272,7 @@ function ModalShell({ visible, title, onClose, children, footer }) {
 function RoundedField({
   value,
   onChangeText,
-  placeholder = 'Enter here',
+  placeholder = 'Type here',
   keyboardType = 'default',
   multiline = false,
 }) {
@@ -593,7 +591,7 @@ export default function TreatmentDetailScreen() {
   }, []);
 
   const active = String(item?.status || 'active').toLowerCase() === 'active';
-  const imageSource = item?.imageUri ? { uri: item.imageUri } : treatmentDetailImage;
+  const imageSource = treatmentSource(item, treatmentDetailImage);
   const doctors = useMemo(() => {
     const specialtyFallback = item?.departmentLabel
       ? `${item.departmentLabel} Treatment`
@@ -849,9 +847,6 @@ export default function TreatmentDetailScreen() {
     navigation.goBack();
   }
 
-  function onSave() {
-    navigation.goBack();
-  }
 
   const doctorPickerList = doctorOptions.length
     ? doctorOptions
@@ -1080,45 +1075,6 @@ export default function TreatmentDetailScreen() {
                   )}
                 </View>
 
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={onSave}
-                  style={{
-                    height: s(48),
-                    borderRadius: 999,
-                    backgroundColor: theme.colors.brandButton || colors.brand,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginTop: s(30),
-                  }}
-                >
-                  <Text style={{ color: '#fff', fontSize: fs(14), fontWeight: '600' }}>Save Changes</Text>
-                </Pressable>
-
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={onCancel}
-                  style={{
-                    height: s(48),
-                    borderRadius: 999,
-                    backgroundColor: theme.colors.card,
-                    borderWidth: 1,
-                    borderColor: '#E8E0D8',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginTop: s(12),
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: theme.colors.brandButton || colors.brand,
-                      fontSize: fs(14),
-                      fontWeight: '500',
-                    }}
-                  >
-                    Cancel Changes
-                  </Text>
-                </Pressable>
               </Pressable>
             </>
           ) : (
@@ -1252,17 +1208,13 @@ export default function TreatmentDetailScreen() {
                 borderColor: selected ? theme.colors.brandButton || colors.brand : theme.colors.border,
               }}
             >
-              <Image
-                source={doctorPhotoSource(doctor, { preferTreatmentAsset: true })}
-                contentFit="cover"
-                style={{
+              <PersonImage uri={doctor?.photo || doctor?.photoUrl} style={{
                   width: s(44),
                   height: s(44),
                   borderRadius: s(22),
                   backgroundColor: '#E8D5C4',
                   marginRight: s(12),
-                }}
-              />
+                }} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fs(12), fontWeight: '700', color: theme.colors.text }}>
                   {doctor.name}

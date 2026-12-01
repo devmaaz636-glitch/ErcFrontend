@@ -300,11 +300,7 @@ export default function AlertRequestDetailScreen() {
               accessibilityRole="button"
               disabled={busy}
               onPress={approve}
-              style={({ pressed }) => [
-                styles.approveBtn,
-                brandButtonBg,
-                (busy || pressed) && { opacity: 0.88 },
-              ]}
+              style={[styles.approveBtn, brandButtonBg, busy && { opacity: 0.88 }]}
             >
               {busy && !reasonOpen ? (
                 <ActivityIndicator color="#fff" />
@@ -322,7 +318,7 @@ export default function AlertRequestDetailScreen() {
                 setReason('');
                 setReasonOpen(true);
               }}
-              style={({ pressed }) => [styles.declineBtn, pressed && { opacity: 0.85 }]}
+              style={styles.declineBtn}
             >
               <Text style={styles.declineText}>Decline Reschedule</Text>
             </Pressable>
@@ -354,7 +350,7 @@ export default function AlertRequestDetailScreen() {
                   setReasonOpen(false);
                   setError('');
                 }}
-                style={({ pressed }) => [styles.reasonClose, pressed && { opacity: 0.6 }]}
+                style={styles.reasonClose}
               >
                 <Ionicons name="close" size={20} color={colors.muted} />
               </Pressable>
@@ -392,11 +388,7 @@ export default function AlertRequestDetailScreen() {
             <Pressable
               onPress={sendDecline}
               disabled={busy}
-              style={({ pressed }) => [
-                styles.sendBtn,
-                brandButtonBg,
-                (busy || pressed) && { opacity: 0.88 },
-              ]}
+              style={[styles.sendBtn, brandButtonBg, busy && { opacity: 0.88 }]}
             >
               {busy ? (
                 <ActivityIndicator color="#fff" />

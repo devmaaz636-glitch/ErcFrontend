@@ -1,3 +1,5 @@
+import PersonImage from '../components/PersonImage';
+import { treatmentSource as treatmentPicture } from '../lib/media';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -13,7 +15,6 @@ import { colors, shadows, spacing } from '../theme';
 import { fs, scale as s, useTopPadding } from '../utils/responsive';
 
 const TREATMENT_IMAGE = require('../../assets/treamntpateint.png');
-const DOCTOR_IMAGE = require('../../assets/treatmentdocotor.png');
 const BRAND = colors.brand;
 
 function matchesQuery(text, q) {
@@ -39,12 +40,12 @@ function SectionTitle({ title, count }) {
   );
 }
 
-function ResultRow({ title, subtitle, meta, image, onPress, badge }) {
+function ResultRow({ title, subtitle, meta, image, photo, onPress, badge }) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.card,
@@ -52,14 +53,17 @@ function ResultRow({ title, subtitle, meta, image, onPress, badge }) {
         padding: s(10),
         marginBottom: s(10),
         ...shadows.card,
-        opacity: pressed ? 0.94 : 1,
-      })}
+      }}
     >
-      <Image
-        source={image}
-        contentFit="cover"
-        style={{ width: s(64), height: s(64), borderRadius: s(12), backgroundColor: colors.fieldAlt }}
-      />
+      {image ? (
+        <Image
+          source={image}
+          contentFit="cover"
+          style={{ width: s(64), height: s(64), borderRadius: s(12), backgroundColor: colors.fieldAlt }}
+        />
+      ) : (
+        <PersonImage uri={photo} style={{ width: s(64), height: s(64), borderRadius: s(12) }} />
+      )}
       <View style={{ flex: 1, marginLeft: s(12) }}>
         {badge ? (
           <Text style={{ fontSize: fs(9, 8), fontWeight: '700', color: BRAND, marginBottom: 2 }}>
@@ -285,7 +289,7 @@ export default function PatientSearchScreen() {
                       ? `${item.bookingCount} booking${item.bookingCount === 1 ? '' : 's'}`
                       : null
                   }
-                  image={TREATMENT_IMAGE}
+                  image={treatmentPicture(item, TREATMENT_IMAGE)}
                   onPress={() =>
                     navigateRoot(navigation, 'PatientTreatmentDetail', {
                       treatment: { ...item, title: item.title || item.name },
@@ -305,13 +309,11 @@ export default function PatientSearchScreen() {
                   badge={item.department}
                   title={item.name}
                   subtitle={item.specialty || item.department}
-                  image={DOCTOR_IMAGE}
+                  photo={item.photo}
                   onPress={() =>
                     navigateRoot(navigation, 'DoctorDetail', {
                       doctor: {
                         ...item,
-                        photo: null,
-                        photoKey: 'treatmentdocotor',
                       },
                       doctorId: item.id,
                     })
@@ -329,7 +331,7 @@ export default function PatientSearchScreen() {
                   key={`c-${item.id}`}
                   accessibilityRole="button"
                   onPress={() => navigateToTab(navigation, TAB_ROUTES.Treatments)}
-                  style={({ pressed }) => ({
+                  style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     backgroundColor: colors.card,
@@ -338,8 +340,7 @@ export default function PatientSearchScreen() {
                     paddingHorizontal: s(14),
                     marginBottom: s(10),
                     ...shadows.card,
-                    opacity: pressed ? 0.94 : 1,
-                  })}
+                  }}
                 >
                   <View
                     style={{
@@ -377,7 +378,7 @@ export default function PatientSearchScreen() {
                   title={item.treatment || 'Appointment'}
                   subtitle={`${item.dateLabel || item.date || ''} · ${item.time || ''}`}
                   meta={item.doctorName || item.requestId}
-                  image={TREATMENT_IMAGE}
+                  image={treatmentPicture(item, TREATMENT_IMAGE)}
                   onPress={() =>
                     navigateRoot(navigation, 'PatientAppointmentDetail', {
                       appointment: item,

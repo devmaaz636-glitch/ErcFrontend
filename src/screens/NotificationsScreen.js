@@ -249,6 +249,8 @@ export default function NotificationsScreen() {
                   (item?.meta?.kind === 'doctor_schedule' || item?.meta?.open === 'ManagerAlerts')
                 ) {
                   navigation.navigate('ManagerAlerts');
+                } else if (user?.role === 'clinic_manager' && item?.meta?.appointmentId) {
+                  navigation.navigate('AppointmentRequestDetail', { requestId: item.meta.appointmentId });
                 } else if (user?.role === 'doctor') {
                   if (item?.meta?.appointmentId) {
                     navigation.navigate('DoctorReviewHistory', { appointmentId: item.meta.appointmentId });

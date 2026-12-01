@@ -192,7 +192,7 @@ export default function InvestigateAlertScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={openDetails}
-            style={({ pressed }) => [styles.viewDetailsBtn, brandButtonBg, pressed && { opacity: 0.9 }]}
+            style={[styles.viewDetailsBtn, brandButtonBg]}
           >
             <Text style={[styles.viewDetailsText, brandButtonText]}>View Details {'>'}</Text>
           </Pressable>
@@ -203,7 +203,7 @@ export default function InvestigateAlertScreen() {
           <Pressable
             key={label}
             onPress={openDetails}
-            style={({ pressed }) => [styles.relatedRow, pressed && { opacity: 0.85 }]}
+            style={styles.relatedRow}
           >
             <Text style={styles.relatedText}>{label}</Text>
           </Pressable>
@@ -212,7 +212,7 @@ export default function InvestigateAlertScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={goHome}
-          style={({ pressed }) => [styles.homeBtn, brandButtonBg, pressed && { opacity: 0.9 }]}
+          style={[styles.homeBtn, brandButtonBg]}
         >
           <Text style={[styles.homeBtnText, brandButtonText]}>Back To Home</Text>
         </Pressable>

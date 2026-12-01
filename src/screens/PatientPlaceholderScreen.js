@@ -54,7 +54,7 @@ function PatientTreatmentCard({ item, onPress }) {
       accessibilityRole="button"
       accessibilityLabel={`View ${item.title}`}
       onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         width: '48.5%',
         height: s(238),
         borderRadius: s(16),
@@ -64,8 +64,7 @@ function PatientTreatmentCard({ item, onPress }) {
         padding: s(7),
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.82)',
-        opacity: pressed ? 0.92 : 1,
-      })}
+      }}
     >
       <Image
         source={TREATMENT_IMAGE}

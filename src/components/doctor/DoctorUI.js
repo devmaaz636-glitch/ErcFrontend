@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../AppText';
 import { colors, shadows } from '../../theme';
@@ -94,7 +94,12 @@ export function PersonCard({ name, line, subline, status, onPress, children }) {
 
 export function FilterChips({ options, value, onChange }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s(8), marginTop: s(14) }}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ marginTop: s(14), flexGrow: 0 }}
+      contentContainerStyle={{ gap: s(8) }}
+    >
       {options.map((option) => {
         const active = option.key === value;
         return (
@@ -116,6 +121,6 @@ export function FilterChips({ options, value, onChange }) {
           </Pressable>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }

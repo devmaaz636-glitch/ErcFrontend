@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -12,7 +12,7 @@ import {
   fetchClinicDoctor,
   fetchManagerDoctor,
 } from '../lib/clinic';
-import { doctorPhotoSource } from '../lib/doctorMedia';
+import PersonImage from '../components/PersonImage';
 import { colors, spacing } from '../theme';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
 
@@ -186,11 +186,7 @@ export default function DoctorDetailScreen() {
       doctor.clinic?.city,
     ) || '—';
 
-  const photoSource = doctorPhotoSource(doctor, { preferTreatmentAsset: true });
 
-  const joinedDate = formatDate(
-    pick(doctor.joinedAt, doctor.joiningDate, doctor.joinDate, doctor.createdAt, doctor.date),
-  );
 
   const phone = pick(doctor.contact?.phone, doctor.phone, doctor.mobile);
   const email = pick(doctor.contact?.email, doctor.email);
@@ -279,20 +275,13 @@ export default function DoctorDetailScreen() {
             marginTop: s(20),
           }}
         >
-          <Image
-            source={photoSource}
-            style={{ width: s(64), height: s(72), borderRadius: s(8), backgroundColor: '#E8D5C4' }}
-            resizeMode="cover"
-          />
+          <PersonImage uri={doctor.photo} style={{ width: s(64), height: s(72), borderRadius: s(8) }} />
           <View style={{ flex: 1, marginLeft: s(10) }}>
             <Text style={{ color: colors.ink, fontSize: fs(11), fontWeight: '700' }}>
               {doctor.name}
             </Text>
             <Text style={{ color: colors.desc, fontSize: fs(9), marginTop: 3 }}>
               {specialty || 'Specialist'}
-            </Text>
-            <Text style={{ color: colors.desc, fontSize: fs(8), marginTop: 5 }}>
-              Doctor ID: {doctor.id}
             </Text>
           </View>
           <StatusBadge status={doctor.status || 'active'} />
@@ -313,7 +302,6 @@ export default function DoctorDetailScreen() {
           <View style={{ flexDirection: 'row', marginTop: s(14) }}>
             <InfoCell icon="medkit-outline" label="Specialty" value={specialty} />
             <InfoCell icon="business-outline" label="Assigned Branch" value={assignedBranch} />
-            <InfoCell icon="calendar-outline" label="Joined Date" value={joinedDate} />
           </View>
           <View style={{ flexDirection: 'row', marginTop: s(16) }}>
             <InfoCell icon="call-outline" label="Contact" value={phone} />
@@ -406,14 +394,6 @@ export default function DoctorDetailScreen() {
             flexWrap: 'wrap',
           }}
         >
-          <View style={{ width: '50%', marginBottom: s(14) }}>
-            <Text style={{ color: colors.desc, fontSize: fs(8) }}>Next Available Slot</Text>
-            <Text style={{ color: colors.ink, fontSize: fs(9), marginTop: 4 }}>
-              {doctor.todayHours?.working === false
-                ? 'Off today'
-                : doctor.schedule?.start || doctor.todayHours?.start || '—'}
-            </Text>
-          </View>
           <View style={{ width: '50%', marginBottom: s(14) }}>
             <Text style={{ color: colors.desc, fontSize: fs(8) }}>Working Hours Today</Text>
             <Text style={{ color: colors.ink, fontSize: fs(9), marginTop: 4 }}>

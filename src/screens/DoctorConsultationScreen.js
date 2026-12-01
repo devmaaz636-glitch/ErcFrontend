@@ -1,7 +1,7 @@
+import PersonImage from '../components/PersonImage';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Text from '../components/AppText';
@@ -10,8 +10,6 @@ import { useClinicData } from '../context/ClinicDataContext';
 import { colors, managerDashboard as theme, spacing } from '../theme';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
 
-const doctorFallback = require('../../assets/doctor.png');
-const patientImage = require('../../assets/userprofile.png');
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -52,7 +50,7 @@ function BookingCard({ item, onReview }) {
   return (
     <View style={styles.card}>
       <View style={styles.cardTop}>
-        <Image source={patientImage} contentFit="cover" style={styles.patientAvatar} />
+        <PersonImage style={styles.patientAvatar} />
         <View style={{ flex: 1, marginRight: s(8) }}>
           <Text style={styles.patientName} numberOfLines={1}>
             {item.patient || 'Patient'}
@@ -166,11 +164,7 @@ export default function DoctorConsultationScreen() {
         <SearchField value={query} onChangeText={setQuery} placeholder="Search Here" />
 
         <View style={styles.doctorCard}>
-          <Image
-            source={doctor?.photo ? { uri: doctor.photo } : doctorFallback}
-            contentFit="cover"
-            style={styles.doctorPhoto}
-          />
+          <PersonImage uri={doctor.photo} style={styles.doctorPhoto} />
           <View style={{ flex: 1 }}>
             <Text style={styles.doctorName} numberOfLines={1}>
               {doctor?.name || 'Doctor'}

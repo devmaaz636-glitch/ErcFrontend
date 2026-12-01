@@ -1,3 +1,4 @@
+import { treatmentSource } from '../lib/media';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -19,7 +20,7 @@ import { scale as s, fs, useTopPadding } from '../utils/responsive';
 
 const BUTTON_BG = theme.colors.brandButton || colors.brand || '#B8754A';
 
-const treatmentImage = require('../../assets/treatmentimage.png');
+const treatmentImage = require('../../assets/treatmentdetail.png');
 const treatmentDetailImage = require('../../assets/treatmentdetail.png');
 
 const FALLBACK_CATEGORIES = [
@@ -69,17 +70,15 @@ function CategoryChip({ label, active, onPress }) {
 }
 
 function TreatmentCard({ item, onView }) {
-  const imageSource = item.imageUri
-    ? { uri: item.imageUri }
-    : item.custom
-      ? treatmentDetailImage
-      : treatmentImage;
+  const imageSource = treatmentSource(item, treatmentImage);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`View details for ${item.name}`}
       onPress={onView}
-      style={({ pressed }) => ({
+      // Plain object on purpose: function styles are dropped on device here,
+      // which collapses the card to nothing.
+      style={{
         width: '48.5%',
         height: s(270),
         borderRadius: s(16),
@@ -89,8 +88,7 @@ function TreatmentCard({ item, onView }) {
         padding: s(7),
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.82)',
-        opacity: pressed ? 0.92 : 1,
-      })}
+      }}
     >
       <Image
         source={imageSource}
@@ -132,11 +130,11 @@ function TreatmentCard({ item, onView }) {
             paddingHorizontal: s(10),
           }}
         >
-          <View style={{ flex: 1, marginRight: s(6) }}>
-            <Text style={{ color: colors.brand, fontSize: fs(13), fontWeight: '700' }} numberOfLines={1}>
+          <View style={{ height: s(62), marginRight: s(6) }}>
+            <Text style={{ color: colors.brand, fontSize: fs(13), fontWeight: '700' }} numberOfLines={2}>
               {item.name}
             </Text>
-            <Text style={{ color: colors.desc, fontSize: fs(10), lineHeight: fs(13), marginTop: s(4) }} numberOfLines={2}>
+            <Text style={{ color: colors.desc, fontSize: fs(10), lineHeight: fs(13), marginTop: s(4) }} numberOfLines={1}>
               {item.description || `${item.category || item.department || 'Treatment'} care by our specialists.`}
             </Text>
           </View>

@@ -1,3 +1,4 @@
+import PersonImage from '../components/PersonImage';
 import { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -8,7 +9,6 @@ import Text from '../components/AppText';
 import { IconCircleButton, SearchField, SkeletonRow } from '../components/ui';
 import { useClinicData } from '../context/ClinicDataContext';
 import { useNotifications } from '../context/NotificationsContext';
-import { doctorPhotoSource } from '../lib/doctorMedia';
 import { colors, spacing } from '../theme';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
 
@@ -136,10 +136,7 @@ export default function DoctorsTabScreen() {
               onPress={() => navigation.navigate('DoctorDetail', { doctorId: doctor.id, doctor })}
               style={{ width: '48%', backgroundColor: colors.card, borderRadius: s(8), padding: s(10), marginBottom: s(10), alignItems: 'center' }}
             >
-              <Image
-                source={doctorPhotoSource(doctor, { preferTreatmentAsset: true })}
-                style={{ width: s(56), height: s(56), borderRadius: s(28) }}
-              />
+              <PersonImage uri={doctor?.photo || doctor?.photoUrl} style={{ width: s(56), height: s(56), borderRadius: s(28) }} />
               <Text numberOfLines={1} style={{ color: colors.ink, fontSize: fs(9, 8), marginTop: s(8), textAlign: 'center' }}>{doctor.name}</Text>
               <Text numberOfLines={1} style={{ color: colors.desc, fontSize: fs(8, 7), marginTop: 3 }}>{doctor.specialty}</Text>
               <View style={{ width: '100%', backgroundColor: colors.brand, borderRadius: s(12), paddingVertical: s(5), marginTop: s(8), alignItems: 'center' }}>

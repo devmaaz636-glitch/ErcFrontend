@@ -98,16 +98,16 @@ function ManagerListRow({ item, onPress }) {
     <Pressable
       accessibilityRole="button"
       onPress={() => onPress(item)}
-      style={({ pressed }) => ({
+      style={{
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: pressed ? colors.brandSoft : colors.card,
+        backgroundColor: colors.card,
         borderRadius: 16,
         padding: s(14),
         marginBottom: s(10),
         borderWidth: 1,
         borderColor: 'rgba(191,130,79,0.12)',
-      })}
+      }}
     >
       <View
         style={{

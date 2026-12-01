@@ -100,7 +100,7 @@ function TimeField({ label, value, onPress }) {
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${value}`}
         onPress={onPress}
-        style={({ pressed }) => [styles.timeInput, pressed && { opacity: 0.75 }]}
+        style={styles.timeInput}
       >
         <Text style={styles.timeValue}>{value}</Text>
         <Ionicons name="chevron-down" size={14} color={colors.muted} />
@@ -180,7 +180,7 @@ export default function SelectScheduleModal({
               accessibilityLabel="Close schedule"
               onPress={onClose}
               hitSlop={12}
-              style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
+              style={{ }}
             >
               <Ionicons name="close" size={22} color={colors.muted} />
             </Pressable>
@@ -230,10 +230,7 @@ export default function SelectScheduleModal({
             accessibilityRole="button"
             disabled={!canSave}
             onPress={handleSave}
-            style={({ pressed }) => [
-              styles.saveWrap,
-              (!canSave || pressed) && { opacity: canSave ? 0.85 : 0.45 },
-            ]}
+            style={[styles.saveWrap, !canSave && { opacity: canSave ? 0.85 : 0.45 }]}
           >
             <LinearGradient
               colors={[BRAND_LIGHT, BRAND]}
@@ -258,7 +255,7 @@ export default function SelectScheduleModal({
                 <Pressable
                   key={time}
                   onPress={() => pickTime(time)}
-                  style={({ pressed }) => [styles.pickerRow, pressed && { backgroundColor: colors.brandSoft }]}
+                  style={styles.pickerRow}
                 >
                   <Text style={styles.pickerRowText}>{time}</Text>
                 </Pressable>

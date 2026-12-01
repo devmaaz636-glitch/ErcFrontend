@@ -1,3 +1,4 @@
+import PersonImage from '../components/PersonImage';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -15,12 +16,11 @@ import {
   fetchClinicAppointmentRequest,
   fetchManagerAppointmentRequest,
   updateManagerAppointmentRequest,
+  fetchManagerSlots,
 } from '../lib/clinic';
 import { BRAND_BG, brandButtonBg, brandButtonText, managerDashboard as theme } from '../theme';
 import { fs, scale as s, useTopPadding } from '../utils/responsive';
 
-const patientImage = require('../../assets/userprofile.png');
-const doctorImage = require('../../assets/doctor.png');
 
 function formatDate(value) {
   if (!value) return '—';
@@ -59,21 +59,6 @@ function InfoRow({ icon, label, value, last = false }) {
   );
 }
 
-function PaymentRow({ label, value, last = false }) {
-  return (
-    <View style={{
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingVertical: s(7),
-      borderBottomWidth: last ? 0 : 1,
-      borderBottomColor: theme.colors.border,
-    }}>
-      <Text style={{ color: theme.colors.text, fontSize: fs(10, 8) }}>{label}</Text>
-      <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7) }}>{value}</Text>
-    </View>
-  );
-}
 
 function Section({ title, children, style }) {
   return (
@@ -154,6 +139,8 @@ export default function AppointmentRequestDetailScreen() {
   const statusLabel = useMemo(() => {
     const status = String(request?.status || 'pending');
     if (status === 'rescheduled' || status === 'reschedule') return 'Reschedule';
+    if (status === 'approved') return 'Confirmed';
+    if (status === 'rejected') return 'Canceled';
     return status.charAt(0).toUpperCase() + status.slice(1);
   }, [request?.status]);
 
@@ -181,7 +168,20 @@ export default function AppointmentRequestDetailScreen() {
     }
   }
 
-  const canReview = isManager && request?.status === 'pending';
+  const canReview = isManager && ['pending', 'rescheduled', 'approved'].includes(request?.status);
+  const [slots, setSlots] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    setSlots([]);
+    if (!rescheduling || !request?.doctorId || !date) return undefined;
+    fetchManagerSlots(request.doctorId, date)
+      .then((next) => active && setSlots(next))
+      .catch((err) => active && setError(err.message || 'Could not load free times.'));
+    return () => {
+      active = false;
+    };
+  }, [rescheduling, request?.doctorId, date]);
 
   function closeOutcome() {
     setOutcome(null);
@@ -232,10 +232,10 @@ export default function AppointmentRequestDetailScreen() {
               <Section title="Patient Information">
                 <Card>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Image source={patientImage} contentFit="cover" style={{ width: s(38), height: s(38), borderRadius: s(19), marginRight: s(11) }} />
+                    <PersonImage style={{ width: s(38), height: s(38), borderRadius: s(19), marginRight: s(11) }} />
                     <View>
                       <Text style={{ color: theme.colors.text, fontSize: fs(11, 9), fontWeight: '500' }}>{request.patient || 'Patient'}</Text>
-                      <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 3 }}>Patient ID: {request.patientId || '—'}</Text>
+                      <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 3 }}>{request.patientEmail || 'No email on file'}</Text>
                       <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 3 }}>{request.patientPhone || 'Phone unavailable'}</Text>
                     </View>
                   </View>
@@ -245,8 +245,8 @@ export default function AppointmentRequestDetailScreen() {
               <Section title="" style={{ marginTop: s(15) }}>
                 <Card>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Image source={patientImage} contentFit="cover" style={{ width: s(38), height: s(38), borderRadius: s(19), marginRight: s(11) }} />
-                    <View>
+                    <Image source={require('../../assets/treatmentdetail.png')} contentFit="cover" style={{ width: s(38), height: s(38), borderRadius: s(19), marginRight: s(11) }} />
+                    <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.colors.text, fontSize: fs(11, 9), fontWeight: '500' }}>{request.treatment || 'Treatment'}</Text>
                       <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 3 }}>Department: {request.department || 'General'}</Text>
                     </View>
@@ -258,7 +258,7 @@ export default function AppointmentRequestDetailScreen() {
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.colors.text, fontSize: fs(8, 7) }}>Treatment Price</Text>
-                      <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 4 }}>{request.treatmentPrice || '—'}</Text>
+                      <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 4 }}>{request.priceLabel || '—'}</Text>
                     </View>
                   </View>
                 </Card>
@@ -267,7 +267,7 @@ export default function AppointmentRequestDetailScreen() {
               <Section title="Selected Doctor" style={{ marginTop: s(24) }}>
                 <Card>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Image source={doctorImage} contentFit="contain" style={{ width: s(45), height: s(42), marginRight: s(10) }} />
+                    <PersonImage style={{ width: s(45), height: s(42), marginRight: s(10) }} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.colors.text, fontSize: fs(10, 8), fontWeight: '600' }}>{request.doctor || 'Doctor'}</Text>
                       <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 3 }}>{request.doctorSpecialty || 'Specialist'}</Text>
@@ -294,28 +294,26 @@ export default function AppointmentRequestDetailScreen() {
                   <InfoRow icon="time-outline" label="Requested Time" value={request.requestedTime || '—'} />
                   <InfoRow icon="business-outline" label="Branch" value={request.branch || 'Assigned branch'} last />
                 </Card>
+                {rescheduling ? (
                 <View style={{ marginTop: s(12) }}>
                   <BookingCalendar
-                    title={rescheduling ? 'Choose booking date' : 'Booking calendar'}
+                    title="Choose booking date"
                     selectedDate={toDateKey(date || request.requestedDate || new Date())}
                     minDate={rescheduling ? toDateKey(new Date()) : undefined}
                     onSelect={(next) => {
                       if (!rescheduling) return;
                       setDate(next);
+                      setTime('');
                     }}
                   />
                 </View>
+                ) : null}
               </Section>
 
-              <Section title="Payment Information" style={{ marginTop: s(24) }}>
-                <Card>
-                  <PaymentRow label="Payment Status" value={request.paymentStatus || 'Not Paid'} />
-                  <PaymentRow label="Deposit Required" value={request.depositRequired || '—'} last />
-                </Card>
-              </Section>
 
               {canReview && !rescheduling ? (
                 <>
+                  {request.canApprove ? (
                   <Pressable
                     disabled={saving}
                     onPress={() => review('approve')}
@@ -334,6 +332,11 @@ export default function AppointmentRequestDetailScreen() {
                       {saving ? 'Updating…' : 'Approve Request'}
                     </Text>
                   </Pressable>
+                  ) : request.status !== 'approved' ? (
+                    <Text style={{ marginTop: s(18), textAlign: 'center', fontSize: fs(10), color: theme.colors.secondaryText }}>
+                      Waiting for {request.doctor} to confirm.
+                    </Text>
+                  ) : null}
                   <Pressable
                     disabled={saving}
                     onPress={() => {
@@ -341,7 +344,7 @@ export default function AppointmentRequestDetailScreen() {
                       const today = toDateKey(new Date());
                       const requested = request.requestedDate || today;
                       setDate(requested < today ? today : requested);
-                      setTime(request.requestedTime || '');
+                      setTime('');
                     }}
                     style={{ height: s(34), borderRadius: s(18), backgroundColor: theme.colors.card, alignItems: 'center', justifyContent: 'center', marginTop: s(10) }}
                   >
@@ -396,19 +399,28 @@ export default function AppointmentRequestDetailScreen() {
                   <Text style={{ color: theme.colors.secondaryText, fontSize: fs(9), marginBottom: s(4) }}>
                     Selected date: {formatDate(date) || 'Pick from calendar above'}
                   </Text>
-                  <TextInput
-                    value={time}
-                    onChangeText={setTime}
-                    placeholder="e.g. 02:30 PM - 03:30 PM"
-                    placeholderTextColor={theme.colors.tertiaryText}
-                    style={{
-                      color: theme.colors.text,
-                      borderBottomWidth: 1,
-                      borderBottomColor: theme.colors.border,
-                      paddingVertical: s(8),
-                      fontSize: fs(10),
-                    }}
-                  />
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s(6), marginTop: s(8) }}>
+                    {slots.map((slot) => (
+                      <Pressable
+                        key={slot}
+                        accessibilityRole="button"
+                        onPress={() => setTime(slot)}
+                        style={{
+                          paddingHorizontal: s(10),
+                          paddingVertical: s(6),
+                          borderRadius: s(14),
+                          backgroundColor: time === slot ? theme.colors.primary : theme.colors.page,
+                        }}
+                      >
+                        <Text style={{ fontSize: fs(9), color: time === slot ? '#FFFFFF' : theme.colors.text }}>{slot}</Text>
+                      </Pressable>
+                    ))}
+                    {date && !slots.length ? (
+                      <Text style={{ fontSize: fs(9), color: theme.colors.secondaryText }}>
+                        No free times on this day.
+                      </Text>
+                    ) : null}
+                  </View>
                   <Pressable
                     disabled={saving || !date || !time.trim()}
                     onPress={() => setReasonModal(true)}
@@ -492,7 +504,7 @@ export default function AppointmentRequestDetailScreen() {
                   onPress={() => review('reschedule', {
                     requestedDate: date,
                     requestedTime: time,
-                    note: reason.trim(),
+                    reason: reason.trim(),
                   })}
                   style={[
                     modalStyles.primaryButton,
@@ -501,7 +513,7 @@ export default function AppointmentRequestDetailScreen() {
                   ]}
                 >
                   <Text style={[modalStyles.primaryButtonText, brandButtonText]}>
-                    {saving ? 'Sending…' : 'Sent To Patient'}
+                    {saving ? 'Sending…' : 'Send To Patient'}
                   </Text>
                 </Pressable>
               </>

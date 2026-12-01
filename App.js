@@ -1,3 +1,4 @@
+import './src/lib/webAlert';
 import './global.css';
 import { LogBox, View } from 'react-native';
 import { useFonts } from 'expo-font';

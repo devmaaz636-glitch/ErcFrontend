@@ -14,13 +14,13 @@ function message(error, fallback) {
   return error?.response?.data?.message || error?.message || fallback;
 }
 
-export async function fetchPatientPortal() {
+export async function fetchPatientPortal(branchId) {
   try {
     const headers = await authHeaders();
     // Catalog and appointments are essential. Documents and follow-ups are
     // extras: if either fails, the rest of the app must still show its data.
     const [catalog, appointments, documentsResult, followUpsResult] = await Promise.all([
-      api.get('/api/patient/catalog', { headers }),
+      api.get('/api/patient/catalog', { headers, params: branchId ? { branchId } : {} }),
       api.get('/api/patient/appointments', { headers }),
       api.get('/api/patient/documents', { headers }).catch(() => null),
       api.get('/api/patient/followups', { headers }).catch(() => null),
@@ -109,7 +109,7 @@ export async function savePatientMedical(record) {
 
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
-async function readFileBase64(file) {
+export async function readFileBase64(file) {
   if (Platform.OS === 'web') {
     const blob = await (await fetch(file.uri)).blob();
     return new Promise((resolve, reject) => {

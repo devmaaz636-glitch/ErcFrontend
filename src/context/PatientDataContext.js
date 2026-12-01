@@ -8,7 +8,7 @@ import {
   updatePatientAppointment,
   uploadAppointmentDocument,
 } from '../lib/patientPortal';
-import { setPatientClinics, setRegionFlags } from '../lib/patientClinic';
+import { getPatientClinic, setPatientClinics, setRegionFlags } from '../lib/patientClinic';
 import { setRegionPricing } from '../lib/regionPricing';
 import { useSession } from './SessionContext';
 
@@ -57,6 +57,8 @@ function bumpPopular(popular = [], treatments = [], treatmentId) {
 export function PatientDataProvider({ children }) {
   const { user, ready } = useSession();
   const isPatient = user?.role === 'patient';
+  // The clinic shown in the header decides which doctors can be booked.
+  const branchId = isPatient ? getPatientClinic(user)?.branchId || '' : '';
   const key = `@erc/patient-portal/${user?.uid || 'anonymous'}`;
   const [data, setData] = useState(EMPTY);
   const [hydrated, setHydrated] = useState(false);
@@ -92,7 +94,7 @@ export function PatientDataProvider({ children }) {
       if (showSpinner) setLoading(true);
       else setRefreshing(true);
       try {
-        const next = await fetchPatientPortal();
+        const next = await fetchPatientPortal(branchId);
         hasCacheRef.current = true;
         lastFetchRef.current = Date.now();
         // A refresh that returns the same data must not re-render every tab
@@ -115,7 +117,7 @@ export function PatientDataProvider({ children }) {
         setRefreshing(false);
       }
     },
-    [isPatient, persist]
+    [isPatient, persist, branchId]
   );
 
   useEffect(() => {
@@ -156,7 +158,7 @@ export function PatientDataProvider({ children }) {
       const { document: file, ...rest } = payload;
       const created = await createPatientAppointment({
         ...rest,
-        branchId: user.branchId || user.clinicId || '',
+        branchId,
       });
       // The booking is already saved; an upload problem must not undo it.
       let item = created;
@@ -185,7 +187,7 @@ export function PatientDataProvider({ children }) {
       refresh({ silent: true, force: true }).catch(() => {});
       return { ...item, documentError };
     },
-    [persist, refresh, user.branchId, user.clinicId]
+    [persist, refresh, branchId]
   );
 
   const changeAppointment = useCallback(

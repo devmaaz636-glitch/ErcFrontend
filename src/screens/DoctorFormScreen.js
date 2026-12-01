@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { mediaUrl, uploadImage } from '../lib/media';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
@@ -25,7 +26,7 @@ import SelectScheduleModal, {
   summarizeWeeklySchedule,
 } from '../components/SelectScheduleModal';
 import { useClinicData } from '../context/ClinicDataContext';
-import { createManagerDoctor, updateManagerDoctor } from '../lib/clinic';
+import { createManagerDoctor, fetchManagerTreatments, updateManagerDoctor } from '../lib/clinic';
 import { useTopPadding } from '../utils/responsive';
 
 /**
@@ -76,7 +77,7 @@ function CircleBtn({ name, onPress, color = C.ink, accessibilityLabel }) {
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       hitSlop={8}
-      style={({ pressed }) => [styles.circleBtn, pressed && { opacity: 0.7 }]}
+      style={styles.circleBtn}
     >
       <Ionicons name={name} size={u(7)} color={color} />
     </Pressable>
@@ -103,6 +104,15 @@ export default function DoctorFormScreen() {
 
   const [name, setName] = useState(existing?.name || '');
   const [specialty, setSpecialty] = useState(existing?.specialty || '');
+  const [department, setDepartment] = useState(existing?.department || '');
+  const [email, setEmail] = useState(existing?.contact?.email || '');
+  const [departments, setDepartments] = useState([]);
+
+  useEffect(() => {
+    fetchManagerTreatments()
+      .then((data) => setDepartments(data.departments || []))
+      .catch((err) => setError(err.message || 'Could not load departments.'));
+  }, []);
   const [phone, setPhone] = useState(existing?.contact?.phone || '');
   const [photo, setPhoto] = useState(existing?.photo || '');
   const [weeklySchedule, setWeeklySchedule] = useState(
@@ -141,7 +151,7 @@ export default function DoctorFormScreen() {
   }
 
   async function save() {
-    if (!name.trim() || !specialty.trim() || !phone.trim()) {
+    if (!name.trim() || !specialty.trim() || !phone.trim() || !department) {
       setError('Please complete all doctor details.');
       return;
     }
@@ -155,14 +165,16 @@ export default function DoctorFormScreen() {
     const body = {
       name: name.trim(),
       specialty: specialty.trim(),
-      photo: photo || null,
-      contact: { phone: phone.trim(), email: existing?.contact?.email || '' },
+      department,
+      photo: null,
+      contact: { phone: phone.trim(), email: email.trim().toLowerCase() },
       schedule: hours,
       weeklySchedule,
       availability: 'Available',
       status: 'active',
     };
     try {
+      body.photo = await uploadImage(photo);
       const saved = editing
         ? await updateManagerDoctor(existing.id, body)
         : await createManagerDoctor(body);
@@ -209,12 +221,44 @@ export default function DoctorFormScreen() {
           <View style={styles.circleBtn} />
         </View>
 
-        <Field label="Doctor Name" value={name} onChangeText={setName} placeholder="Enter here" />
+        <Field label="Doctor Name" value={name} onChangeText={setName} placeholder="e.g. Dr. Sara Ali" />
         <Field
-          label="Doctor Department"
+          label="Speciality"
           value={specialty}
           onChangeText={setSpecialty}
-          placeholder="Enter here"
+          placeholder="e.g. Laser Specialist"
+        />
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Department (decides which treatments they take)</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+            {departments.map((option) => {
+              const active = option === department;
+              return (
+                <Pressable
+                  key={option}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setDepartment(option)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 999,
+                    backgroundColor: active ? '#BF824F' : '#FFFFFF',
+                  }}
+                >
+                  <Text style={{ fontSize: 11, color: active ? '#FFFFFF' : '#333333' }}>{option}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <Field
+          label="Login email (optional, lets this doctor sign in)"
+          value={email}
+          onChangeText={setEmail}
+          placeholder="doctor@clinic.com"
         />
 
         <View style={styles.field}>
@@ -226,7 +270,7 @@ export default function DoctorFormScreen() {
             style={styles.imageBox}
           >
             {photo ? (
-              <Image source={{ uri: photo }} style={styles.imagePreview} resizeMode="cover" />
+              <Image source={{ uri: mediaUrl(photo) || photo }} style={styles.imagePreview} resizeMode="cover" />
             ) : (
               <View style={styles.imageIconWrap}>
                 <Ionicons name="image-outline" size={u(24)} color={C.imageIcon} />
@@ -242,14 +286,14 @@ export default function DoctorFormScreen() {
           label="Contact"
           value={phone}
           onChangeText={setPhone}
-          placeholder="Enter here"
+          placeholder="Phone number"
           keyboardType="phone-pad"
         />
         <Field
           label="Branch Name"
           value={clinicName}
           onChangeText={() => {}}
-          placeholder="Enter here"
+          placeholder="Clinic name"
           editable={false}
         />
 
@@ -260,7 +304,7 @@ export default function DoctorFormScreen() {
             accessibilityRole="button"
             accessibilityLabel="Select schedule"
             onPress={() => setScheduleOpen(true)}
-            style={({ pressed }) => [styles.scheduleWrap, pressed && { opacity: 0.88 }]}
+            style={styles.scheduleWrap}
           >
             <LinearGradient
               colors={[C.brandLight, C.brand]}
@@ -295,7 +339,7 @@ export default function DoctorFormScreen() {
             accessibilityRole="button"
             disabled={busy}
             onPress={save}
-            style={({ pressed }) => [styles.saveWrap, (busy || pressed) && { opacity: 0.9 }]}
+            style={[styles.saveWrap, busy && { opacity: 0.9 }]}
           >
             <LinearGradient
               colors={[C.brandLight, C.brand]}
@@ -318,7 +362,7 @@ export default function DoctorFormScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.goBack()}
-            style={({ pressed }) => [styles.cancelWrap, pressed && { opacity: 0.8 }]}
+            style={styles.cancelWrap}
           >
             <View style={styles.cancelBtn}>
               <Text style={styles.cancelText}>Cancel</Text>

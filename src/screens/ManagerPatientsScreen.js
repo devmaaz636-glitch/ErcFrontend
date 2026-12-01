@@ -1,5 +1,5 @@
+import PersonImage from '../components/PersonImage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image } from 'expo-image';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
@@ -12,9 +12,8 @@ import { clinicErrorMessage, fetchManagerPatients } from '../lib/clinic';
 import { BRAND_BG, colors, spacing, managerDashboard as theme } from '../theme';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
 
-const patientImage = require('../../assets/userprofile.png');
 
-const FALLBACK_CATEGORIES = ['All', 'Laser Treatment', 'Acne', 'Mummy Makeover', 'Hair Transplant'];
+const NO_CATEGORIES = ['All'];
 
 function CategoryChip({ label, active, onPress }) {
   return (
@@ -60,23 +59,19 @@ function PatientRow({ item, onPress }) {
         alignItems: 'center',
       }}
     >
-      <Image
-        source={patientImage}
-        contentFit="cover"
-        style={{
+      <PersonImage style={{
           width: s(44),
           height: s(44),
           borderRadius: s(22),
           backgroundColor: colors.brandSoft,
           marginRight: s(12),
-        }}
-      />
+        }} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: theme.colors.text, fontSize: fs(13), fontWeight: '700' }} numberOfLines={1}>
           {item.name}
         </Text>
         <Text style={{ color: theme.colors.secondaryText, fontSize: fs(10), marginTop: 3 }} numberOfLines={1}>
-          {item.category || item.treatment || 'Treatment'} · {item.consults ?? 0} Consults
+          {item.category || item.treatment || 'Treatment'} · {item.consults ?? 0} completed visit{item.consults === 1 ? '' : 's'}
         </Text>
       </View>
       <Ionicons name="chevron-forward" size={s(16)} color={theme.colors.tertiaryText} />
@@ -88,7 +83,7 @@ export default function ManagerPatientsScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const topPad = useTopPadding(20);
-  const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
+  const [categories, setCategories] = useState(NO_CATEGORIES);
   const [items, setItems] = useState([]);
   const [category, setCategory] = useState('All');
   const [query, setQuery] = useState('');
@@ -99,7 +94,7 @@ export default function ManagerPatientsScreen() {
     setLoading(true);
     try {
       const data = await fetchManagerPatients();
-      setCategories(data.categories?.length ? data.categories : FALLBACK_CATEGORIES);
+      setCategories(data.categories?.length ? data.categories : NO_CATEGORIES);
       setItems(Array.isArray(data.items) ? data.items : []);
       setError('');
     } catch (err) {

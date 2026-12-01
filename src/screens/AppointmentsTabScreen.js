@@ -1,6 +1,6 @@
+import PersonImage from '../components/PersonImage';
 import { useCallback, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Image } from 'expo-image';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -24,7 +24,6 @@ import { navigateToTab, TAB_ROUTES } from '../navigation/tabRoutes';
 import { colors, spacing, managerDashboard as managerTheme } from '../theme';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
 
-const patientImage = require('../../assets/userprofile.png');
 
 const ADMIN_TABS = [
   { key: 'upcoming', label: 'Upcoming' },
@@ -292,11 +291,7 @@ function ManagerRequestCard({ item, onReview }) {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-        <Image
-          source={patientImage}
-          contentFit="cover"
-          style={{ width: s(36), height: s(36), borderRadius: s(18), marginRight: s(10) }}
-        />
+        <PersonImage style={{ width: s(36), height: s(36), borderRadius: s(18), marginRight: s(10) }} />
         <View style={{ flex: 1, marginRight: s(8) }}>
           <Text style={{ color: managerTheme.colors.text, fontSize: fs(12), fontWeight: '700' }} numberOfLines={1}>
             {item.patient || 'Patient'}

@@ -1,3 +1,4 @@
+import PersonImage from '../components/PersonImage';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -9,12 +10,10 @@ import UserAvatar from '../components/UserAvatar';
 import { NotificationBellButton, PrimaryButton, SearchField } from '../components/ui';
 import { useClinicData } from '../context/ClinicDataContext';
 import { useSession } from '../context/SessionContext';
-import { createManagerSeedDashboard } from '../lib/managerSeed';
 import { colors, managerDashboard as theme, spacing } from '../theme';
 import { fs, scale as s, useTopPadding } from '../utils/responsive';
 
 const treatmentImage = require('../../assets/brachtabimage.png');
-const doctorImage = require('../../assets/doctor.png');
 
 function pickList(live, seedList) {
   // Empty live data is a valid clinic state; never replace it with demo data.
@@ -66,11 +65,7 @@ function RequestCard({ request, onReview }) {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-        <Image
-          source={doctorImage}
-          contentFit="cover"
-          style={{ width: s(34), height: s(34), borderRadius: s(17), marginRight: s(8) }}
-        />
+        <PersonImage style={{ width: s(34), height: s(34), borderRadius: s(17), marginRight: s(8) }} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: theme.colors.text, fontSize: fs(9, 8), fontWeight: '600' }}>
             {request.patient || 'Patient'}
@@ -133,16 +128,20 @@ function TreatmentCard({ item, onPress }) {
             {item.name}
           </Text>
           <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 8), marginTop: 1 }}>
-            {item.period || 'Current month'}
+            {item.period
+              ? new Date(`${item.period}-01T00:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+              : 'Current month'}
           </Text>
         </View>
         <Text style={{ color: theme.colors.primary, fontSize: fs(9, 8), fontWeight: '600' }}>
           {item.sessions || 0}
         </Text>
         <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 8), marginLeft: s(3) }}>
-          {item.quota ? `(of ${item.quota} Sessions)` : '(Quota pending)'}
+          {item.quota ? `(of ${item.quota} Sessions)` : 'sessions this month'}
         </Text>
       </View>
+      {item.quotaConfigured ? (
+      <>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: s(7) }}>
         <View
           style={{
@@ -161,16 +160,35 @@ function TreatmentCard({ item, onPress }) {
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: s(6) }}>
         <Text style={{ color: theme.colors.tertiaryText, fontSize: fs(7, 7) }}>
-          {item.quotaConfigured ? `${item.remaining} sessions remaining` : 'Quota not configured'}
+          {`${item.remaining} sessions remaining`}
         </Text>
         <Text style={{ color: theme.colors.primary, fontSize: fs(7, 7) }}>View Details</Text>
       </View>
+      </>
+      ) : null}
     </Pressable>
   );
 }
 
+function EmptySection({ text }) {
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.card,
+        borderRadius: s(theme.radius.card),
+        paddingVertical: s(16),
+        paddingHorizontal: s(12),
+        marginBottom: s(9),
+        alignItems: 'center',
+      }}
+    >
+      <Text style={{ color: theme.colors.secondaryText, fontSize: fs(10), textAlign: 'center' }}>{text}</Text>
+    </View>
+  );
+}
+
 function DoctorCard({ doctor, onPress }) {
-  const score = Math.max(0, Math.min(100, Number(doctor.score) || 0));
+  const score = Number(doctor.consults) || 0;
   return (
     <Pressable
       onPress={onPress}
@@ -185,25 +203,28 @@ function DoctorCard({ doctor, onPress }) {
         alignItems: 'center',
       }}
     >
-      <Image source={doctorImage} contentFit="contain" style={{ width: s(40), height: s(42), marginRight: s(8) }} />
+      <PersonImage uri={doctor.photo} style={{ width: s(40), height: s(40), marginRight: s(8) }} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: theme.colors.text, fontSize: fs(9, 8), fontWeight: '600' }}>{doctor.name}</Text>
         <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 8), marginTop: 2 }}>
-          {doctor.specialty} · {doctor.consults || 0} Consults
+          {doctor.specialty}
         </Text>
       </View>
       <View
         style={{
-          width: s(24),
-          height: s(24),
-          borderRadius: s(12),
+          flexShrink: 0,
+          minHeight: s(22),
+          paddingHorizontal: s(8),
+          borderRadius: 999,
           borderWidth: 1.5,
           borderColor: theme.colors.success,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Text style={{ color: theme.colors.success, fontSize: fs(7, 7), fontWeight: '700' }}>{score}%</Text>
+        <Text numberOfLines={1} style={{ color: theme.colors.success, fontSize: fs(8, 8), fontWeight: '700' }}>
+          {score} done
+        </Text>
       </View>
       <Ionicons
         name="chevron-forward"
@@ -225,15 +246,10 @@ export default function ManagerHomeScreen() {
   const [pulling, setPulling] = useState(false);
   const [reviewHint, setReviewHint] = useState(false);
 
-  // Instant paint by this manager's branch — works for new managers too.
-  const homeSeed = useMemo(
-    () => createManagerSeedDashboard(user.branchId || user.clinicId, user.region),
-    [user.branchId, user.clinicId, user.region]
-  );
-  const stats = pickList(dashboard?.stats, homeSeed.stats);
-  const requests = pickList(dashboard?.appointmentRequests, homeSeed.appointmentRequests);
-  const treatments = pickList(dashboard?.treatments, homeSeed.treatments);
-  const doctors = pickList(dashboard?.doctors, homeSeed.doctors);
+  const stats = pickList(dashboard?.stats, []);
+  const requests = pickList(dashboard?.appointmentRequests, []);
+  const treatments = pickList(dashboard?.treatments, []);
+  const doctors = pickList(dashboard?.doctors, []);
   const greetingName =
     user.name &&
     user.name !== 'Regional Admin' &&
@@ -242,7 +258,7 @@ export default function ManagerHomeScreen() {
     user.name !== 'Clinic Manager'
       ? user.name
       : user.email?.split('@')[0] || 'Manager';
-  const clinicName = dashboard?.clinic?.name || homeSeed.clinic.name || 'Assigned clinic';
+  const clinicName = dashboard?.clinic?.name || 'Assigned clinic';
 
   // Prime shell as soon as this tab mounts (covers race before context hydrate).
   useEffect(() => {
@@ -380,6 +396,7 @@ export default function ManagerHomeScreen() {
           ) : null}
 
           <SectionHeader title="Appointment Requests" onPress={() => navigation.navigate('AppointmentsTab')} />
+          {filteredRequests.length ? null : <EmptySection text="No bookings are waiting right now." />}
           {filteredRequests.slice(0, 3).map((request) => (
             <RequestCard
               key={request.id}
@@ -391,6 +408,7 @@ export default function ManagerHomeScreen() {
           ))}
 
           <SectionHeader title="Treatments Leaderboard" onPress={() => navigation.navigate('TreatmentsTab')} />
+          {filteredTreatments.length ? null : <EmptySection text="No treatments booked this month." />}
           {filteredTreatments.slice(0, 3).map((item) => (
             <TreatmentCard
               key={item.id}
@@ -400,6 +418,7 @@ export default function ManagerHomeScreen() {
           ))}
 
           <SectionHeader title="Doctors Performance" onPress={() => navigation.navigate('DoctorsTab')} />
+          {filteredDoctors.length ? null : <EmptySection text="No doctors added to this clinic yet." />}
           {filteredDoctors.slice(0, 3).map((doctor) => (
             <DoctorCard
               key={doctor.id}

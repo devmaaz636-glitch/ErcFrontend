@@ -143,7 +143,7 @@ export default function BookingCalendar({
           accessibilityState={{ disabled: previousMonthDisabled }}
           onPress={() => shiftMonth(-1)}
           hitSlop={8}
-          style={({ pressed }) => [styles.nav, previousMonthDisabled && styles.navDisabled, pressed && { opacity: 0.6 }]}
+          style={[styles.nav, previousMonthDisabled && styles.navDisabled]}
         >
           <Ionicons name="chevron-back" size={18} color={HEADING} />
         </Pressable>
@@ -155,7 +155,7 @@ export default function BookingCalendar({
           accessibilityLabel="Next month"
           onPress={() => shiftMonth(1)}
           hitSlop={8}
-          style={({ pressed }) => [styles.nav, pressed && { opacity: 0.6 }]}
+          style={styles.nav}
         >
           <Ionicons name="chevron-forward" size={18} color={HEADING} />
         </Pressable>

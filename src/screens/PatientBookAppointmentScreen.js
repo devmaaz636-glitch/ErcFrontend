@@ -220,8 +220,13 @@ export default function PatientBookAppointmentScreen() {
   const availableDoctors = useMemo(() => {
     const target = normalizeDepartment(department || passedItem?.department || passedTreatment);
     if (!target) return doctors;
-    return doctors.filter((item) => normalizeDepartment(item.department) === target);
-  }, [department, doctors, passedItem?.department, passedTreatment]);
+    const chosen = treatments.find((item) => item.name === treatment || item.title === treatment);
+    return doctors.filter((item) =>
+      chosen?.doctorIds?.length
+        ? chosen.doctorIds.includes(item.id)
+        : normalizeDepartment(item.department) === target
+    );
+  }, [department, doctors, passedItem?.department, passedTreatment, treatment, treatments]);
   const [doctor, setDoctor] = useState(null);
   const [treatmentPicker, setTreatmentPicker] = useState(false);
   const [departmentPicker, setDepartmentPicker] = useState(false);
@@ -392,19 +397,19 @@ export default function PatientBookAppointmentScreen() {
             <SelectField
               label="Select Treatment"
               value={treatment}
-              placeholder="Enter here"
+              placeholder="Select treatment"
               onPress={() => setTreatmentPicker(true)}
             />
             <SelectField
               label="Select Department"
               value={department}
-              placeholder="Enter here"
+              placeholder="Select department"
               onPress={() => setDepartmentPicker(true)}
             />
             <SelectField
               label="Select Doctor"
               value={doctor?.name || ''}
-              placeholder="Enter here"
+              placeholder="Select doctor"
               onPress={() => setDoctorPicker(true)}
             />
           </View>
@@ -578,7 +583,7 @@ export default function PatientBookAppointmentScreen() {
                   }}
                 >
                   <Text allowFontScaling={false} style={{ color: active ? '#FFFFFF' : '#777777', fontSize: fs(8), fontWeight: '600', marginBottom: s(2) }}>
-                    Mon
+                    {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' })}
                   </Text>
                   <Text
                     allowFontScaling={false}
@@ -624,27 +629,27 @@ export default function PatientBookAppointmentScreen() {
               label="Full Name"
               value={fullName}
               onChangeText={setFullName}
-              placeholder="Enter here"
+              placeholder="Your full name"
             />
             <DetailsField
               label="Email"
               value={email}
               onChangeText={setEmail}
-              placeholder="Enter here"
+              placeholder="Your email address"
               keyboardType="email-address"
             />
             <DetailsField
               label="Phone Number"
               value={phone}
               onChangeText={setPhone}
-              placeholder="Enter here"
+              placeholder="Your phone number"
               keyboardType="phone-pad"
             />
             <DetailsField
               label="Tell Us About Yourself"
               value={notes}
               onChangeText={setNotes}
-              placeholder="Enter here"
+              placeholder="Anything the doctor should know"
               multiline
             />
             <Text allowFontScaling={false} style={{ color: '#171717', fontSize: fs(12), fontWeight: '700', marginBottom: s(8) }}>
@@ -757,10 +762,10 @@ export default function PatientBookAppointmentScreen() {
                 <Ionicons name="checkmark" size={s(24)} color="#D99A70" />
               </View>
               <Text allowFontScaling={false} style={{ color: '#FFFFFF', fontSize: fs(14), fontWeight: '700' }}>
-                Your Appointment Confirmed
+                Request Sent
               </Text>
               <Text allowFontScaling={false} style={{ marginTop: s(3), color: '#FFFFFF', fontSize: fs(8) }}>
-                The Appointment Has Been Successfully
+                Waiting for the clinic to confirm your appointment.
               </Text>
             </LinearGradient>
 

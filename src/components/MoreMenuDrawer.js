@@ -131,7 +131,7 @@ export default function MoreMenuDrawer({ visible, onClose, onSelect }) {
                 accessibilityLabel="Close more menu"
                 onPress={handleBackdropClose}
                 hitSlop={12}
-                style={({ pressed }) => [styles.closeBtn, pressed && { opacity: 0.55 }]}
+                style={styles.closeBtn}
               >
                 <Ionicons name="close" size={s(16)} color={HEADING} />
               </Pressable>
@@ -144,12 +144,11 @@ export default function MoreMenuDrawer({ visible, onClose, onSelect }) {
                   accessibilityRole="button"
                   accessibilityLabel={item.label}
                   onPress={() => handleSelect(item.route)}
-                  style={({ pressed }) => ({
+                  style={{
                     marginBottom: 10,
                     borderRadius: 12,
                     backgroundColor: '#F4F4F4',
-                    opacity: pressed ? 0.7 : 1,
-                  })}
+                  }}
                 >
                   <View
                     style={{

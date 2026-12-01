@@ -6,16 +6,16 @@ import {
   createAdminSeedManagers,
 } from './adminSeed';
 import {
-  createManagerSeedAppointments,
-  createManagerSeedDashboard,
-  createManagerSeedRequests,
-} from './managerSeed';
+  createEmptyManagerAppointments,
+  createEmptyManagerDashboard,
+  createEmptyManagerRequests,
+} from './managerShell';
 import { api } from './api';
 import { auth } from './firebase';
 
 export function managerClinicCacheKey(uid) {
   // Bump version when seed/dashboard shape changes so managers never keep stale empty homes.
-  return `@erc/manager-clinic-cache:v10:${uid}`;
+  return `@erc/manager-clinic-cache:v11:${uid}`;
 }
 
 export function adminClinicCacheKey(uid) {
@@ -44,9 +44,9 @@ export function rememberManagerHomePayload(payload) {
 export function managerHomeShell(branchId, regionHint) {
   return {
     _shell: true,
-    dashboard: createManagerSeedDashboard(branchId, regionHint),
-    appointments: createManagerSeedAppointments(branchId, regionHint),
-    appointmentRequests: createManagerSeedRequests(branchId, regionHint),
+    dashboard: createEmptyManagerDashboard(branchId),
+    appointments: createEmptyManagerAppointments(),
+    appointmentRequests: createEmptyManagerRequests(),
   };
 }
 
@@ -222,6 +222,13 @@ export async function deleteManagerTreatment(id) {
   } catch (error) {
     throw unwrap(error);
   }
+}
+
+export async function fetchManagerSlots(doctorId, date) {
+  const data = await get(
+    `/api/manager/availability?doctorId=${encodeURIComponent(doctorId)}&date=${encodeURIComponent(date)}`
+  );
+  return data.slots || [];
 }
 
 export async function fetchManagerDoctors() {

@@ -1,3 +1,4 @@
+import PersonImage from '../components/PersonImage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -26,8 +27,7 @@ import {
 import { BRAND_BG, brandButtonBg, brandButtonText, colors, spacing } from '../theme';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
 
-const patientImage = require('../../assets/userprofile.png');
-const treatmentImage = require('../../assets/treatmentimage.png');
+const treatmentImage = require('../../assets/treatmentdetail.png');
 
 const C = {
   bg: '#FFF8F0',
@@ -67,7 +67,7 @@ function InfoRow({ icon, label, value }) {
 }
 
 function AppointmentCard({ item, currency = 'AED', onPress }) {
-  const upcoming = String(item.status || '').toLowerCase() === 'upcoming';
+  const upcoming = String(item.status || '').toLowerCase() !== 'completed';
   const when = formatAppointmentWhen(item);
   return (
     <View style={styles.aptCard}>
@@ -98,7 +98,9 @@ function AppointmentCard({ item, currency = 'AED', onPress }) {
               { color: upcoming ? C.upcomingFg : C.completedFg },
             ]}
           >
-            {upcoming ? 'Upcoming' : 'Completed'}
+            {{ pending: 'Pending', upcoming: 'Confirmed', completed: 'Completed', canceled: 'Canceled' }[
+              String(item.status || '').toLowerCase()
+            ] || 'Pending'}
           </Text>
         </View>
       </View>
@@ -127,7 +129,7 @@ function AppointmentCard({ item, currency = 'AED', onPress }) {
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
-        style={({ pressed }) => [styles.viewBtnOuter, pressed && { opacity: 0.9 }]}
+        style={styles.viewBtnOuter}
       >
         <View style={[styles.viewBtnInner, brandButtonBg, { backgroundColor: BRAND_BG }]}>
           <Text style={[styles.viewBtnText, brandButtonText]}>View Details</Text>
@@ -194,19 +196,7 @@ export default function ManagerPatientDetailScreen() {
 
   function openAppointment(apt) {
     if (!apt?.id) return;
-    const localizedApt = localizeAppointmentForRegion(apt, localized.region);
-    navigation.navigate('AppointmentDetail', {
-      appointmentId: apt.id,
-      appointment: {
-        ...localizedApt,
-        patient: localizedApt.patient || item?.name,
-        patientId: localizedApt.patientId || item?.id,
-        clinic: localizedApt.clinic || localized.branchName,
-        branch: localizedApt.branch || localized.branchName,
-        contactLabel: localizedApt.contactLabel || item?.phone,
-      },
-      returnTo: 'patients',
-    });
+    navigation.navigate('AppointmentRequestDetail', { requestId: apt.id });
   }
 
   if (loading && !item) {
@@ -254,17 +244,13 @@ export default function ManagerPatientDetailScreen() {
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           <View style={styles.profileCard}>
-            <Image
-              source={item?.photo ? { uri: item.photo } : patientImage}
-              contentFit="cover"
-              style={styles.avatar}
-            />
+            <PersonImage uri={item.photo} style={styles.avatar} />
             <View style={{ flex: 1, marginRight: s(8) }}>
               <Text style={styles.name} numberOfLines={1}>
                 {item?.name || 'Patient'}
               </Text>
               <Text style={styles.patientId}>
-                Patient ID: {item?.id || 'PT-0000'}
+                {item?.email || item?.phone || 'No contact details'}
               </Text>
             </View>
             <View style={styles.registeredBadge}>
@@ -286,8 +272,8 @@ export default function ManagerPatientDetailScreen() {
             <InfoRow icon="mail-outline" label="Email Address" value={item?.email || '—'} />
             <InfoRow
               icon="calendar-outline"
-              label="Date of Birth"
-              value={item?.dateOfBirth || '—'}
+              label="Gender"
+              value={item?.gender || '—'}
             />
             <InfoRow
               icon="business-outline"
@@ -331,7 +317,7 @@ export default function ManagerPatientDetailScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.navigate('ManagerPatients')}
-            style={({ pressed }) => [styles.backBtnOuter, pressed && { opacity: 0.9 }]}
+            style={styles.backBtnOuter}
           >
             <View style={[styles.backBtnInner, brandButtonBg, { backgroundColor: BRAND_BG }]}>
               <Text style={[styles.backBtnText, brandButtonText]}>Back To Patients</Text>

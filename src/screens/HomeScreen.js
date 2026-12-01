@@ -1,6 +1,6 @@
+import PersonImage from '../components/PersonImage';
 import { useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Image } from 'expo-image';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -18,7 +18,6 @@ import {
 import { useClinicData } from '../context/ClinicDataContext';
 import { useSession } from '../context/SessionContext';
 import { useRefreshOnFocus } from '../hooks/useRefreshOnFocus';
-import { doctorPhotoSource } from '../lib/doctorMedia';
 import { navigateToTab, TAB_ROUTES } from '../navigation/tabRoutes';
 import { colors, spacing } from '../theme';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
@@ -186,12 +185,7 @@ function DoctorRow({ item, onPress }) {
         alignItems: 'center',
       }}
     >
-      <Image
-        source={doctorPhotoSource(item, { preferTreatmentAsset: true })}
-        contentFit="cover"
-        contentPosition="top"
-        style={{ width: s(48), height: s(48), borderRadius: s(24), backgroundColor: colors.fieldAlt }}
-      />
+      <PersonImage uri={item?.photo || item?.photoUrl} style={{ width: s(48), height: s(48), borderRadius: s(24), backgroundColor: colors.fieldAlt }} />
       <View style={{ flex: 1, marginLeft: s(12), marginRight: 8 }}>
         <Text style={{ fontSize: fs(14), fontWeight: '600', color: colors.ink }} numberOfLines={1}>
           {item.name}
