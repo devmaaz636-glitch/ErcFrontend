@@ -1,3 +1,9 @@
+import AdminAppointmentScreen from './src/screens/admin/AdminAppointmentScreen';
+import AdminBranchScreen from './src/screens/admin/AdminBranchScreen';
+import AdminManagersScreen from './src/screens/admin/AdminManagersScreen';
+import AdminDoctorsScreen from './src/screens/admin/AdminDoctorsScreen';
+import DataPrivacyScreen from './src/screens/DataPrivacyScreen';
+import AdminTreatmentsScreen from './src/screens/admin/AdminTreatmentsScreen';
 import './src/lib/webAlert';
 import './global.css';
 import { LogBox, View } from 'react-native';
@@ -28,11 +34,7 @@ import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
 import ForgotPasswordCodeScreen from './src/screens/ForgotPasswordCodeScreen';
 import ForgotPasswordNewScreen from './src/screens/ForgotPasswordNewScreen';
 import VerifyRegionScreen from './src/screens/VerifyRegionScreen';
-import AppointmentDetailScreen from './src/screens/AppointmentDetailScreen';
 import PatientAppointmentDetailScreen from './src/screens/PatientAppointmentDetailScreen';
-import BranchDetailScreen from './src/screens/BranchDetailScreen';
-import ClinicManagersScreen from './src/screens/ClinicManagersScreen';
-import ClinicManagerDetailScreen from './src/screens/ClinicManagerDetailScreen';
 import DoctorDetailScreen from './src/screens/DoctorDetailScreen';
 import DoctorConsultationScreen from './src/screens/DoctorConsultationScreen';
 import DoctorFormScreen from './src/screens/DoctorFormScreen';
@@ -53,8 +55,6 @@ import AboutDetailsScreen from './src/screens/AboutDetailsScreen';
 import ManagerPatientsScreen from './src/screens/ManagerPatientsScreen';
 import ManagerPatientDetailScreen from './src/screens/ManagerPatientDetailScreen';
 import ManagerAlertsScreen from './src/screens/ManagerAlertsScreen';
-import InvestigateAlertScreen from './src/screens/InvestigateAlertScreen';
-import AlertRequestDetailScreen from './src/screens/AlertRequestDetailScreen';
 import ProfileTabScreen from './src/screens/ProfileTabScreen';
 import CreatePatientProfileScreen from './src/screens/CreatePatientProfileScreen';
 
@@ -160,8 +160,8 @@ export default function App() {
                   options={{ animation: 'fade', gestureEnabled: false }}
                 />
                 <Stack.Screen
-                  name="AppointmentDetail"
-                  component={AppointmentDetailScreen}
+                  name="AdminAppointment"
+                  component={AdminAppointmentScreen}
                   options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
@@ -175,8 +175,8 @@ export default function App() {
                   options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
-                  name="BranchDetail"
-                  component={BranchDetailScreen}
+                  name="AdminBranch"
+                  component={AdminBranchScreen}
                   options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
@@ -185,13 +185,13 @@ export default function App() {
                   options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
-                  name="ClinicManagers"
-                  component={ClinicManagersScreen}
+                  name="AdminManagers"
+                  component={AdminManagersScreen}
                   options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
-                  name="ClinicManagerDetail"
-                  component={ClinicManagerDetailScreen}
+                  name="AdminTreatments"
+                  component={AdminTreatmentsScreen}
                   options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
@@ -232,6 +232,16 @@ export default function App() {
                 <Stack.Screen
                   name="SecurityPrivacy"
                   component={SecurityPrivacyScreen}
+                  options={{ animation: 'slide_from_right' }}
+                />
+                <Stack.Screen
+                  name="DataPrivacy"
+                  component={DataPrivacyScreen}
+                  options={{ animation: 'slide_from_right' }}
+                />
+                <Stack.Screen
+                  name="AdminDoctors"
+                  component={AdminDoctorsScreen}
                   options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
@@ -283,16 +293,6 @@ export default function App() {
                   name="ManagerAlerts"
                   component={ManagerAlertsScreen}
                   options={{ animation: 'slide_from_bottom' }}
-                />
-                <Stack.Screen
-                  name="InvestigateAlert"
-                  component={InvestigateAlertScreen}
-                  options={{ animation: 'slide_from_right' }}
-                />
-                <Stack.Screen
-                  name="AlertRequestDetail"
-                  component={AlertRequestDetailScreen}
-                  options={{ animation: 'slide_from_right' }}
                 />
                 <Stack.Screen
                   name="ManagerProfile"

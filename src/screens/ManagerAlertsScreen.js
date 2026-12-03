@@ -386,11 +386,6 @@ export default function ManagerAlertsScreen() {
   const openInvestigate = useCallback(
     (item) => {
       if (!item?.id) return;
-      // Booking / refund alerts open the full Investigate → Request Details flow.
-      if (item.investigation || item.type === 'booking' || item.type === 'refund') {
-        navigation.navigate('InvestigateAlert', { alertId: item.id, alert: item });
-        return;
-      }
       // Fallback: mark investigating for other alert types.
       (async () => {
         if (busyId) return;
@@ -412,10 +407,6 @@ export default function ManagerAlertsScreen() {
   const openDeclineFlow = useCallback(
     (item) => {
       if (!item?.id) return;
-      if (item.type !== 'doctor_schedule' && (item.requestDetail || item.type === 'booking' || item.type === 'refund')) {
-        navigation.navigate('AlertRequestDetail', { alertId: item.id, alert: item });
-        return;
-      }
       (async () => {
         if (busyId) return;
         setBusyId(item.id);

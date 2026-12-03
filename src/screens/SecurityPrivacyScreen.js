@@ -13,6 +13,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
 import { IconCircleButton, NotificationBellButton } from '../components/ui';
+import DeleteAccountSection from '../components/DeleteAccountSection';
+import { useSession } from '../context/SessionContext';
 import { authErrorMessage, changePassword } from '../lib/auth';
 import { passwordProblem } from '../lib/passwordReset';
 import { scale as s, fs, useTopPadding } from '../utils/responsive';
@@ -28,6 +30,7 @@ export default function SecurityPrivacyScreen() {
   const insets = useSafeAreaInsets();
   const topPad = useTopPadding(24);
   const email = route.params?.email || route.params?.user?.email || '';
+  const isPatient = useSession().user.role === 'patient';
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -226,6 +229,18 @@ export default function SecurityPrivacyScreen() {
                 Forgot your current password?
               </Text>
             </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => navigation.navigate('DataPrivacy')}
+              style={{ alignItems: 'center', marginTop: s(24) }}
+            >
+              <Text style={{ color: BROWN, fontSize: fs(13), fontWeight: '700' }}>
+                How your data is used
+              </Text>
+            </Pressable>
+
+            {isPatient ? <DeleteAccountSection /> : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -13,8 +13,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { RegionGlobeButton } from '../components/RegionSwitcher';
 import UserAvatar from '../components/UserAvatar';
+import { useAdminRegion } from '../components/admin/adminRegion';
+import { AdminRegionGlobe } from '../components/admin/AdminRegionPicker';
 import { IconCircleButton, NotificationBellButton, PrimaryButton } from '../components/ui';
 import { roleLabel, useSession } from '../context/SessionContext';
 import { useClinicData } from '../context/ClinicDataContext';
@@ -132,6 +133,7 @@ function LogoutOverlay({ visible }) {
 }
 
 export default function ProfileTabScreen() {
+  const adminRegion = useAdminRegion();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const topPad = useTopPadding(24);
@@ -162,7 +164,7 @@ export default function ProfileTabScreen() {
               dashboard?.clinic?.city ||
               (isDoctor ? '—' : 'Loading assigned branch'),
           }
-        : { label: 'Assigned Region', value: displayRegion },
+        : { label: 'Assigned Region', value: adminRegion || 'All regions' },
   ];
 
   async function performLogout() {
@@ -276,7 +278,7 @@ export default function ProfileTabScreen() {
             </Text>
             {user.role === 'admin' || user.role === 'Regional Admin' ? (
               <>
-                <RegionGlobeButton color={colors.brand} />
+                <AdminRegionGlobe />
                 <View style={{ width: s(8) }} />
               </>
             ) : null}

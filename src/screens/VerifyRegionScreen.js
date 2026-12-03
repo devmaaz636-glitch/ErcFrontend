@@ -82,7 +82,7 @@ export default function VerifyRegionScreen() {
   const route = useRoute();
   const switchMode = route.params?.mode === 'switch';
   const { setRegion: persistRegion, user, updateUser, region: sessionRegion } = useSession();
-  const { ensureManagerHomeReady, ensureAdminHomeReady } = useClinicData();
+  const { ensureManagerHomeReady } = useClinicData();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isDoctorAccount = isDoctorRole(user?.role);
@@ -126,10 +126,6 @@ export default function VerifyRegionScreen() {
       isManagerAccount;
     if (managerLikely) {
       ensureManagerHomeReady().catch(() => {});
-      return undefined;
-    }
-    if (user?.role === 'admin') {
-      ensureAdminHomeReady().catch(() => {});
     }
     return undefined;
   }, [
@@ -138,7 +134,6 @@ export default function VerifyRegionScreen() {
     user?.clinicId,
     isManagerAccount,
     ensureManagerHomeReady,
-    ensureAdminHomeReady,
   ]);
 
   // Keep clinic managers pinned to their assigned branch region (claims + session).
@@ -317,9 +312,6 @@ export default function VerifyRegionScreen() {
         role: 'admin',
         region: effectiveRegion.short || effectiveRegion.name,
       }).catch(() => {});
-      // Admin: prime shell quickly, never wait on network.
-      ensureAdminHomeReady().catch(() => {});
-
       if (switchMode) {
         navigation.goBack();
       } else {

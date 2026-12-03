@@ -33,7 +33,7 @@ export function roleLabel(value) {
   const role = normalizeRole(value);
   if (role === 'clinic_manager') return 'Clinic Manager';
   if (role === 'doctor') return 'Doctor';
-  if (role === 'admin') return 'Regional Admin';
+  if (role === 'admin') return 'Head Office Admin';
   if (role === 'patient') return 'Patient';
   return '';
 }

@@ -1,16 +1,17 @@
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
   signInWithPopup,
-  signInWithCustomToken,
   signInWithEmailAndPassword,
   signOut,
   updatePassword,
 } from 'firebase/auth';
 import { api } from './api';
-import { demoPasswordFor, isDemoManagerEmail } from './demoAccounts';
+import { clearKeepSignedIn } from './keepSignedIn';
 import { auth } from './firebase';
 import {
   confirmNewPassword,
@@ -18,20 +19,6 @@ import {
   resetErrorMessage,
   verifyResetCode,
 } from './passwordReset';
-
-async function signInDemoManager(email, password) {
-  const { data } = await api.post('/api/auth/demo-login', {
-    email: String(email).trim().toLowerCase(),
-    password: String(password),
-  });
-  if (!data?.customToken) {
-    throw Object.assign(new Error('Demo login failed.'), { code: 'auth/invalid-credential' });
-  }
-  const result = await signInWithCustomToken(auth, data.customToken);
-  // Force-refresh so role + branchId custom claims are on the ID token.
-  await result.user.getIdToken(true);
-  return result;
-}
 
 function isRateLimitedError(error) {
   return (
@@ -49,27 +36,9 @@ function isNetworkError(error) {
   );
 }
 
-export async function signInWithEmail(email, password) {
-  const nextEmail = String(email || '').trim();
-  const nextPassword = String(password || '');
-
-  // Demo managers NEVER use Firebase password sign-in.
-  // Failed password tries cause auth/too-many-requests; custom-token bypasses that lockout.
-  if (isDemoManagerEmail(nextEmail)) {
-    return signInDemoManager(nextEmail, nextPassword);
-  }
-
-  try {
-    // The token issued by sign-in already carries the account's claims, so no
-    // second forced refresh (an extra network round trip) is needed here.
-    return await signInWithEmailAndPassword(auth, nextEmail, nextPassword);
-  } catch (error) {
-    // If this email was later added as a demo manager, recover via backend.
-    if (isRateLimitedError(error) && isDemoManagerEmail(nextEmail)) {
-      return signInDemoManager(nextEmail, nextPassword);
-    }
-    throw error;
-  }
+export function signInWithEmail(email, password) {
+  // The token issued by sign-in already carries the account's claims.
+  return signInWithEmailAndPassword(auth, String(email || '').trim(), String(password || ''));
 }
 
 /**
@@ -153,7 +122,8 @@ export function saveNewPassword(_email, password, resetToken) {
   return confirmNewPassword(resetToken, password);
 }
 
-export function signOutUser() {
+export async function signOutUser() {
+  await clearKeepSignedIn();
   return signOut(auth);
 }
 
@@ -168,31 +138,55 @@ export async function changePassword(currentPassword, newPassword) {
   await updatePassword(user, newPassword);
 }
 
-export function authErrorMessage(error, email = '') {
+/** True when the signed-in account has a password (not Google only). */
+export function usesPassword() {
+  const providers = auth.currentUser?.providerData;
+  return !providers?.length || providers.some((p) => p.providerId === 'password');
+}
+
+/**
+ * Delete the signed-in patient's account. The person proves who they are again
+ * first; the backend refuses an old sign-in.
+ */
+export async function deleteAccount(password) {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Please sign in again.');
+
+  if (usesPassword()) {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+  } else if (Platform.OS === 'web') {
+    await reauthenticateWithPopup(user, new GoogleAuthProvider());
+  } else {
+    throw new Error('Delete this Google account from the web version of the app.');
+  }
+
+  const token = await user.getIdToken(true);
+  const { data } = await api.delete('/api/patient/account', {
+    headers: { Authorization: `Bearer ${token}` },
+    timeout: 60000,
+  });
+
+  // Nothing about this person stays on the phone.
+  const keys = await AsyncStorage.getAllKeys().catch(() => []);
+  const own = keys.filter((key) => key.includes(user.uid) || key === '@erc/remembered-email');
+  await Promise.all(own.map((key) => AsyncStorage.removeItem(key).catch(() => {})));
+  await signOutUser().catch(() => {});
+  return data;
+}
+
+export function authErrorMessage(error) {
   const resetMessage = resetErrorMessage(error);
-  const demoEmail = isDemoManagerEmail(email);
 
   if (error?.response?.data?.message || error?.response?.data?.error) {
     const apiMessage = error.response.data.message || error.response.data.error;
     if (error.response?.status === 401 || error.response?.data?.error === 'INVALID_CREDENTIALS') {
-      return demoEmail
-        ? `Email or password is incorrect. Use password ${demoPasswordFor(email)}.`
-        : 'Email or password is incorrect.';
+      return 'Email or password is incorrect.';
     }
     return typeof apiMessage === 'string' ? apiMessage : resetMessage;
   }
 
-  if (isNetworkError(error)) {
-    return demoEmail
-      ? 'Cannot reach the API. Start the Backend server, then try again.'
-      : 'Check your connection and try again.';
-  }
-
-  if (isRateLimitedError(error)) {
-    return demoEmail
-      ? `Firebase locked password login. Use password ${demoPasswordFor(email)} — managers sign in through the API (no wait).`
-      : 'Too many attempts. Wait a minute, then try again.';
-  }
+  if (isNetworkError(error)) return 'Check your connection and try again.';
+  if (isRateLimitedError(error)) return 'Too many attempts. Wait a minute, then try again.';
 
   switch (error?.code) {
     case 'auth/invalid-email':
@@ -202,9 +196,7 @@ export function authErrorMessage(error, email = '') {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return demoEmail
-        ? `Email or password is incorrect. Use password ${demoPasswordFor(email)}.`
-        : 'Email or password is incorrect.';
+      return 'Email or password is incorrect.';
     case 'auth/popup-blocked':
       return 'Your browser blocked the Google window. Allow pop-ups and try again.';
     case 'auth/account-exists-with-different-credential':

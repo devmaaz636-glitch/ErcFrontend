@@ -1,9 +1,12 @@
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { Animated, Easing, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { signOutUser } from '../lib/auth';
+import { useSession } from '../context/SessionContext';
+import { shouldKeepSignedIn } from '../lib/keepSignedIn';
+import { isPatientProfileComplete } from '../lib/patientOnboarding';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cssInterop } from 'nativewind';
 import { fontFamily } from '../theme/fonts';
@@ -168,6 +171,41 @@ export default function SplashScreen() {
   const logoAnim = useRef(new Animated.Value(0)).current;
   const logoSpin = useRef(new Animated.Value(0)).current;
   const arcAnim = useRef(new Animated.Value(0)).current;
+  const { ready, user } = useSession();
+  const [animationDone, setAnimationDone] = useState(false);
+  const left = useRef(false);
+
+  // Where to go once the splash has played and the saved login (if any) is known.
+  useEffect(() => {
+    if (!animationDone || !ready || left.current) return;
+    left.current = true;
+    (async () => {
+      const keep = await shouldKeepSignedIn();
+      if (keep && user?.uid && user.role) {
+        let route = { clinic_manager: 'ManagerTabs', doctor: 'DoctorTabs', admin: 'MainTabs' }[user.role];
+        if (user.role === 'patient') {
+          const complete = (user.region && user.gender) || (await isPatientProfileComplete(user.uid));
+          route = complete ? 'PatientTabs' : 'CreateProfile';
+        }
+        if (route) {
+          navigation.replace(route, { uid: user.uid, email: user.email, fullName: user.name });
+          return;
+        }
+      }
+      await signOutUser().catch(() => {});
+      navigation.replace('SignIn');
+    })();
+  }, [animationDone, ready, user, navigation]);
+
+  // Never hang on the splash if the saved session cannot be loaded.
+  useEffect(() => {
+    const fallback = setTimeout(() => {
+      if (left.current) return;
+      left.current = true;
+      navigation.replace('SignIn');
+    }, 15000);
+    return () => clearTimeout(fallback);
+  }, [navigation]);
 
   useEffect(() => {
     const useNative = Platform.OS !== 'web';
@@ -198,18 +236,14 @@ export default function SplashScreen() {
     );
     spinLoop.start();
 
-    const timeout = setTimeout(() => {
-      signOutUser()
-        .catch(() => {})
-        .finally(() => navigation.replace('SignIn'));
-    }, SPLASH_TOTAL);
+    const timeout = setTimeout(() => setAnimationDone(true), SPLASH_TOTAL);
 
     return () => {
       entrance.stop();
       spinLoop.stop();
       clearTimeout(timeout);
     };
-  }, [navigation, logoAnim, logoSpin, arcAnim]);
+  }, [logoAnim, logoSpin, arcAnim]);
 
   const logoScale = logoAnim.interpolate({
     inputRange: [0, 1],

@@ -9,7 +9,6 @@ import { useClinicData } from '../context/ClinicDataContext';
 import { useSession } from '../context/SessionContext';
 import {
   deleteManagerDoctor,
-  fetchClinicDoctor,
   fetchManagerDoctor,
 } from '../lib/clinic';
 import PersonImage from '../components/PersonImage';
@@ -125,7 +124,7 @@ export default function DoctorDetailScreen() {
     if (!id) return undefined;
     let active = true;
 
-    const primary = isManager ? fetchManagerDoctor : fetchClinicDoctor;
+    const primary = fetchManagerDoctor;
 
     primary(id)
       .then((item) => {

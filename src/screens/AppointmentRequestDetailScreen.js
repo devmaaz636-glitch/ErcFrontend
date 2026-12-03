@@ -13,7 +13,6 @@ import BookingCalendar, {
 import { useClinicData } from '../context/ClinicDataContext';
 import { useSession } from '../context/SessionContext';
 import {
-  fetchClinicAppointmentRequest,
   fetchManagerAppointmentRequest,
   updateManagerAppointmentRequest,
   fetchManagerSlots,
@@ -110,10 +109,7 @@ export default function AppointmentRequestDetailScreen() {
 
   useEffect(() => {
     let active = true;
-    const load = isManager
-      ? fetchManagerAppointmentRequest(requestId)
-      : fetchClinicAppointmentRequest(requestId);
-    load
+    fetchManagerAppointmentRequest(requestId)
       .then((item) => {
         if (!active || !item) return;
         setRequest(item);

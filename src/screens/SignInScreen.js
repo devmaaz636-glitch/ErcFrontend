@@ -17,8 +17,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { authErrorMessage, isGoogleCancelled, signInWithEmail, signInWithGoogle } from '../lib/auth';
-import { warmManagerHomeCache } from '../lib/clinic';
-import { demoPasswordFor, findDemoManager, isDemoManagerEmail } from '../lib/demoAccounts';
+import { setKeepSignedIn } from '../lib/keepSignedIn';
 import { auth } from '../lib/firebase';
 import { getAuthenticatedUserProfile, getUserProfile, saveSignedInUser, withTimeout } from '../lib/users';
 import { hasCompletePatientProfile, isPatientProfileComplete } from '../lib/patientOnboarding';
@@ -146,7 +145,7 @@ export default function SignInScreen() {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const signingIn = useRef(false);
   const [error, setError] = useState('');
@@ -160,7 +159,7 @@ export default function SignInScreen() {
   useEffect(() => {
     // Always start with empty password. Never prefill staff/demo credentials.
     setPassword('');
-    setRememberMe(false);
+    setRememberMe(true);
 
     const fromSignupEmail = String(route.params?.email || '').trim();
     if (route.params?.signedUp && fromSignupEmail) {
@@ -190,7 +189,7 @@ export default function SignInScreen() {
     setToast('You logged out successfully');
     setEmail('');
     setPassword('');
-    setRememberMe(false);
+    setRememberMe(true);
     AsyncStorage.removeItem(REMEMBER_KEY).catch(() => {});
     navigation.setParams?.({ loggedOut: undefined });
     const timer = setTimeout(() => setToast(''), 2200);
@@ -208,6 +207,7 @@ export default function SignInScreen() {
   // Everything that happens after Firebase accepts the login: claims, patient
   // profile check, cache warm-up and navigation. Shared by password and Google.
   async function completeSignIn(nextEmail) {
+    await setKeepSignedIn(rememberMe);
     if (auth.currentUser) {
       // Firestore profile write must never block sign-in.
       saveSignedInUser(auth.currentUser).catch(() => {});
@@ -252,25 +252,11 @@ export default function SignInScreen() {
       return;
       }
 
-      // Warm the correct home cache during Region Verify (demo managers → manager shell NOW).
-      if (isDemoManagerEmail(nextEmail)) {
-      const demo = findDemoManager(nextEmail);
-      warmManagerHomeCache(auth.currentUser.uid, {
-        branchId: demo?.branchId || null,
-        region: demo?.region || null,
-      }).catch(() => {});
-      } else if (
-      !(
-        isDoctorRole(claims.role) ||
-        nextEmail.toLowerCase() === 'ercdoctor@gmail.com' ||
-        isAdminRole(claims.role)
-      ) &&
-      (isClinicManagerRole(claims.role) || claims.branchId || claims.clinicId)
-      ) {
-      warmManagerHomeCache(auth.currentUser.uid, {
-        branchId: claims.branchId || claims.clinicId || null,
-        region: claims.region || null,
-      }).catch(() => {});
+      // The head-office admin covers every region, so there is none to verify.
+      if (isAdminRole(claims.role)) {
+        updateUser({ role: 'admin' }).catch(() => {});
+        navigation.replace('MainTabs');
+        return;
       }
     }
     navigation.replace('RegionVerify');
@@ -317,11 +303,7 @@ export default function SignInScreen() {
       persistRememberedEmail().catch(() => {});
       await completeSignIn(nextEmail);
     } catch (signInError) {
-      let message = authErrorMessage(signInError, nextEmail);
-      if (isDemoManagerEmail(nextEmail) && password !== demoPasswordFor(nextEmail)) {
-        message = `Use password ${demoPasswordFor(nextEmail)} for this clinic manager.`;
-      }
-      setError(message);
+      setError(authErrorMessage(signInError));
     } finally {
       signingIn.current = false;
     }

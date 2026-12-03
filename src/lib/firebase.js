@@ -1,10 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import {
-  browserLocalPersistence,
-  getAuth,
-  inMemoryPersistence,
-  initializeAuth,
-} from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FirebaseAuth from 'firebase/auth';
 import { getFirestore, initializeFirestore } from 'firebase/firestore';
 import { Platform } from 'react-native';
 
@@ -20,11 +16,19 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
+const { browserLocalPersistence, getAuth, inMemoryPersistence, initializeAuth } = FirebaseAuth;
+
+function nativePersistence() {
+  // Only present in Firebase's React Native build.
+  return typeof FirebaseAuth.getReactNativePersistence === 'function'
+    ? FirebaseAuth.getReactNativePersistence(AsyncStorage)
+    : inMemoryPersistence;
+}
+
 function createAuth() {
   try {
     return initializeAuth(app, {
-      persistence:
-        Platform.OS === 'web' ? browserLocalPersistence : inMemoryPersistence,
+      persistence: Platform.OS === 'web' ? browserLocalPersistence : nativePersistence(),
     });
   } catch {
     return getAuth(app);

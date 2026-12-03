@@ -1,8 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import BottomTabBar from '../components/BottomTabBar';
-import HomeScreen from '../screens/HomeScreen';
-import AppointmentsTabScreen from '../screens/AppointmentsTabScreen';
-import BranchesTabScreen from '../screens/BranchesTabScreen';
+import AdminHomeScreen from '../screens/admin/AdminHomeScreen';
+import AdminAppointmentsScreen from '../screens/admin/AdminAppointmentsScreen';
+import AdminBranchesScreen from '../screens/admin/AdminBranchesScreen';
 import ProfileTabScreen from '../screens/ProfileTabScreen';
 import { colors } from '../theme';
 
@@ -21,13 +21,13 @@ export default function MainTabs() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Home' }} />
+      <Tab.Screen name="Home" component={AdminHomeScreen} options={{ title: 'Home' }} />
       <Tab.Screen
         name="AppointmentsTab"
-        component={AppointmentsTabScreen}
+        component={AdminAppointmentsScreen}
         options={{ title: 'Appointments' }}
       />
-      <Tab.Screen name="BranchesTab" component={BranchesTabScreen} options={{ title: 'Branches' }} />
+      <Tab.Screen name="BranchesTab" component={AdminBranchesScreen} options={{ title: 'Branches' }} />
       <Tab.Screen name="ProfileTab" component={ProfileTabScreen} options={{ title: 'Profile' }} />
     </Tab.Navigator>
   );
