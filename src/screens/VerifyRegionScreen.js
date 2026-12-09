@@ -403,7 +403,7 @@ export default function VerifyRegionScreen() {
             </Text>
             <Text allowFontScaling={false} className="mt-2 text-[14px] leading-5 text-muted">
               {regionLocked
-                ? `Your clinic manager account is locked to ${region.short || region.name}. Data from other regions is not available.`
+                ? `Your ${isDoctorAccount ? 'doctor' : 'clinic manager'} account is locked to ${region.short || region.name}. Data from other regions is not available.`
                 : switchMode
                   ? 'Choose another region for your regional admin workspace.'
                   : isPatientRole(user?.role)

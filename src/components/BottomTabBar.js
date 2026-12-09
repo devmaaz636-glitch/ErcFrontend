@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { fontFamily } from '../theme/fonts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -92,6 +92,8 @@ function PatientTabIcon({ routeName, color, size }) {
 }
 
 function TabItem({ routeName, isFocused, onPress, onLongPress, onLayout, variant }) {
+  // Phones about 320 px wide (small Androids) cannot fit five tabs at the normal spacing.
+  const compact = useWindowDimensions().width < 360;
   const meta = TAB_META[routeName] || {
     label: routeName,
     icon: 'ellipse-outline',
@@ -125,8 +127,8 @@ function TabItem({ routeName, isFocused, onPress, onLongPress, onLayout, variant
       onLayout={onLayout}
       style={{
         height: PILL_H,
-        minWidth: 44,
-        paddingHorizontal: isFocused ? 16 : 10,
+        minWidth: compact ? 36 : 44,
+        paddingHorizontal: isFocused ? (compact ? 10 : 16) : compact ? 4 : 10,
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 2,
@@ -149,8 +151,8 @@ function TabItem({ routeName, isFocused, onPress, onLongPress, onLayout, variant
           )}
         </Animated.View>
         {isFocused ? (
-          <Animated.View style={[labelStyle, { marginLeft: 6 }]}>
-            <Text numberOfLines={1} style={{ color: '#fff', fontSize: 12, fontWeight: '600', fontFamily: fontFamily.semibold }}>
+          <Animated.View style={[labelStyle, { marginLeft: compact ? 4 : 6 }]}>
+            <Text numberOfLines={1} style={{ color: '#fff', fontSize: compact ? 11 : 12, fontWeight: '600', fontFamily: fontFamily.semibold }}>
               {meta.label}
             </Text>
           </Animated.View>
@@ -166,6 +168,7 @@ function TabItem({ routeName, isFocused, onPress, onLongPress, onLayout, variant
  */
 export default function BottomTabBar({ state, navigation, moreOpen = false, onMorePress, variant }) {
   const insets = useSafeAreaInsets();
+  const compact = useWindowDimensions().width < 360;
   const [layouts, setLayouts] = useState({});
 
   const pillX = useSharedValue(PAD_X);
@@ -206,7 +209,7 @@ export default function BottomTabBar({ state, navigation, moreOpen = false, onMo
         bottom: 0,
         alignItems: 'center',
         paddingBottom: Math.max(insets.bottom, 12),
-        paddingHorizontal: 20,
+        paddingHorizontal: compact ? 10 : 20,
       }}
     >
       <View

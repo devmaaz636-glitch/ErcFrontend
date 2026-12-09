@@ -16,7 +16,13 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-const { browserLocalPersistence, getAuth, inMemoryPersistence, initializeAuth } = FirebaseAuth;
+const {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  getAuth,
+  inMemoryPersistence,
+  initializeAuth,
+} = FirebaseAuth;
 
 function nativePersistence() {
   // Only present in Firebase's React Native build.
@@ -27,21 +33,36 @@ function nativePersistence() {
 
 function createAuth() {
   try {
-    return initializeAuth(app, {
-      persistence: Platform.OS === 'web' ? browserLocalPersistence : nativePersistence(),
-    });
+    // initializeAuth adds no popup support by itself; without the resolver the
+    // web Google sign-in fails with auth/argument-error.
+    return initializeAuth(
+      app,
+      Platform.OS === 'web'
+        ? {
+            persistence: browserLocalPersistence,
+            popupRedirectResolver: browserPopupRedirectResolver,
+          }
+        : { persistence: nativePersistence() }
+    );
   } catch {
     return getAuth(app);
   }
 }
 
+// The project's Firestore database is named "default" (not the standard "(default)").
+const FIRESTORE_DATABASE_ID = 'default';
+
 function createFirestore() {
   try {
-    return initializeFirestore(app, {
-      experimentalForceLongPolling: true,
-    });
+    return initializeFirestore(
+      app,
+      {
+        experimentalForceLongPolling: true,
+      },
+      FIRESTORE_DATABASE_ID
+    );
   } catch {
-    return getFirestore(app);
+    return getFirestore(app, FIRESTORE_DATABASE_ID);
   }
 }
 

@@ -36,6 +36,9 @@ function isNetworkError(error) {
   );
 }
 
+/** Phones have no Google sign-in library yet, so the button is only offered on web. */
+export const GOOGLE_SIGN_IN_AVAILABLE = Platform.OS === 'web';
+
 export function signInWithEmail(email, password) {
   // The token issued by sign-in already carries the account's claims.
   return signInWithEmailAndPassword(auth, String(email || '').trim(), String(password || ''));

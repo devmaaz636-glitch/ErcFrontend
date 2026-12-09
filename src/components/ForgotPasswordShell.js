@@ -1,5 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -81,6 +82,8 @@ export function ForgotPasswordShell({
   showHero = true,
   showBell = false,
   backgroundColor = BG,
+  title = 'Forgot Password',
+  subtitle = 'Please enter the email address below to verify your account',
 }) {
   const topPad = useTopPadding(16);
 
@@ -151,9 +154,9 @@ export function ForgotPasswordShell({
 
             {showHero ? (
               <>
-                <Text style={{ fontSize: fs(22), fontWeight: '700', color: INK }}>Forgot Password</Text>
+                <Text style={{ fontSize: fs(22), fontWeight: '700', color: INK }}>{title}</Text>
                 <Text style={{ marginTop: s(8), fontSize: fs(13), lineHeight: 20, color: MUTED }}>
-                  Please enter the email address below to verify your account
+                  {subtitle}
                 </Text>
               </>
             ) : null}
@@ -167,12 +170,16 @@ export function ForgotPasswordShell({
   );
 }
 
-export function PrimaryButton({ label, onPress }) {
+export function PrimaryButton({ label, onPress, loading = false }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: loading, busy: loading }}
+      disabled={loading}
       onPress={onPress}
       style={{
+        opacity: loading ? 0.85 : 1,
         height: s(52),
         borderRadius: 999,
         backgroundColor: BROWN,
@@ -181,7 +188,11 @@ export function PrimaryButton({ label, onPress }) {
         marginTop: s(8),
       }}
     >
-      <Text style={{ fontSize: fs(15), fontWeight: '700', color: '#fff' }}>{label}</Text>
+      {loading ? (
+        <ActivityIndicator color="#fff" />
+      ) : (
+        <Text style={{ fontSize: fs(15), fontWeight: '700', color: '#fff' }}>{label}</Text>
+      )}
     </Pressable>
   );
 }

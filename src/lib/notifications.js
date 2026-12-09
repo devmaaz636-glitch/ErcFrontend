@@ -92,7 +92,7 @@ export async function publishNotificationEvent({ type, title, body, meta }) {
 export async function sendTestNotification(overrides = {}) {
   return publishNotificationEvent({
     type: overrides.type || 'refund',
-    title: overrides.title || 'Test: Refund Spike Detected',
+    title: overrides.title || 'Test notification',
     body:
       overrides.body ||
       'This is a test notification from ERC. If you see this in-app, by email, or as a push, that channel is working.',

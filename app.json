@@ -10,7 +10,10 @@
     "scheme": "erc",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.enfieldroyal.clinics"
+      "bundleIdentifier": "com.enfieldroyal.clinics",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.enfieldroyal.clinics",
@@ -45,7 +48,23 @@
       ],
       "expo-web-browser",
       "expo-status-bar",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Enfield Royal Clinics needs access to your photos so you can choose a profile, doctor or treatment picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-document-picker",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#BF824F"
+        }
+      ]
     ]
   }
 }

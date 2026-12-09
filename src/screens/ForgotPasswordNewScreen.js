@@ -117,6 +117,7 @@ export default function ForgotPasswordNewScreen() {
   const [error, setError] = useState('');
   const [successOpen, setSuccessOpen] = useState(false);
   const busy = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   function finish() {
     if (fromSecurity) {
@@ -145,6 +146,7 @@ export default function ForgotPasswordNewScreen() {
     }
     if (busy.current) return;
     busy.current = true;
+    setSaving(true);
     setError('');
     try {
       await saveNewPassword(email, password, resetToken);
@@ -154,6 +156,7 @@ export default function ForgotPasswordNewScreen() {
       setError(authErrorMessage(err));
     } finally {
       busy.current = false;
+      setSaving(false);
     }
   }
 
@@ -163,6 +166,8 @@ export default function ForgotPasswordNewScreen() {
         onBack={() => navigation.goBack()}
         headerTitle={headerTitle}
         showBell={showBell}
+        title="New Password"
+        subtitle="Choose a new password with at least 8 characters, a letter and a number."
       >
         <Field
           label="New Password"
@@ -207,7 +212,7 @@ export default function ForgotPasswordNewScreen() {
           }
         />
         <ErrorText message={error} />
-        <PrimaryButton label="Save" onPress={onSave} />
+        <PrimaryButton label="Save" onPress={onSave} loading={saving} />
       </ForgotPasswordShell>
 
       <SuccessModal

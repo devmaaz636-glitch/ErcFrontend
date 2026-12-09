@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,7 +17,7 @@ import { cssInterop } from 'nativewind';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authErrorMessage, signUpPatient } from '../lib/auth';
+import { authErrorMessage, GOOGLE_SIGN_IN_AVAILABLE, signUpPatient } from '../lib/auth';
 import { markPatientNeedsOnboarding } from '../lib/patientOnboarding';
 import { colors } from '../theme';
 
@@ -127,6 +128,7 @@ export default function SignUpScreen() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const signingUp = useRef(false);
+  const [busy, setBusy] = useState(false);
 
   const logoWidth = Math.min(width * 0.68, 300);
   const logoHeight = logoWidth * (81 / 264);
@@ -158,6 +160,7 @@ export default function SignUpScreen() {
     if (signingUp.current) return;
 
     signingUp.current = true;
+    setBusy(true);
     setError('');
     try {
       const created = await signUpPatient({
@@ -179,6 +182,7 @@ export default function SignUpScreen() {
       setError(apiMessage || authErrorMessage(signUpError, nextEmail));
     } finally {
       signingUp.current = false;
+      setBusy(false);
     }
   }
 
@@ -338,35 +342,48 @@ export default function SignUpScreen() {
 
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel="Create account"
+                accessibilityState={{ disabled: busy, busy }}
+                disabled={busy}
                 onPress={handleSignUp}
                 className="h-[54px] items-center justify-center rounded-full bg-splash"
+                style={{ opacity: busy ? 0.85 : 1 }}
               >
-                <Text allowFontScaling={false} className="text-[16px] font-semibold text-white">
-                  Sign Up
-                </Text>
+                {busy ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text allowFontScaling={false} className="text-[16px] font-semibold text-white">
+                    Sign Up
+                  </Text>
+                )}
               </Pressable>
 
-              <View className="my-5 flex-row items-center">
-                <View className="h-px flex-1 bg-[#E8E1D9]" />
-                <Text allowFontScaling={false} className="mx-3 text-[13px] text-muted">
-                  OR
-                </Text>
-                <View className="h-px flex-1 bg-[#E8E1D9]" />
-              </View>
+              {GOOGLE_SIGN_IN_AVAILABLE ? (
+                <>
+                  <View className="my-5 flex-row items-center">
+                    <View className="h-px flex-1 bg-[#E8E1D9]" />
+                    <Text allowFontScaling={false} className="mx-3 text-[13px] text-muted">
+                      OR
+                    </Text>
+                    <View className="h-px flex-1 bg-[#E8E1D9]" />
+                  </View>
 
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => navigation.navigate('SignIn', { googleHint: true })}
-                className="h-[54px] flex-row items-center justify-center rounded-full border border-[#E8E1D9] bg-white"
-              >
-                <GoogleGlyph />
-                <Text
-                  allowFontScaling={false}
-                  className="ml-3 text-[15px] font-semibold text-ink"
-                >
-                  Sign in with Google
-                </Text>
-              </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={busy}
+                    onPress={() => navigation.navigate('SignIn', { googleHint: true })}
+                    className="h-[54px] flex-row items-center justify-center rounded-full border border-[#E8E1D9] bg-white"
+                  >
+                    <GoogleGlyph />
+                    <Text
+                      allowFontScaling={false}
+                      className="ml-3 text-[15px] font-semibold text-ink"
+                    >
+                      Sign in with Google
+                    </Text>
+                  </Pressable>
+                </>
+              ) : null}
 
               <View className="mt-6 flex-row items-center justify-center">
                 <Text allowFontScaling={false} className="text-[14px] text-muted">

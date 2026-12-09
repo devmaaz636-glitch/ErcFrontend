@@ -1,7 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { authErrorMessage, verifyPasswordResetCode } from '../lib/auth';
+import { authErrorMessage, requestPasswordReset, verifyPasswordResetCode } from '../lib/auth';
+import Text from '../components/AppText';
+import { scale as s, fs } from '../utils/responsive';
 import {
+  BROWN,
+  MUTED,
   ErrorText,
   Field,
   ForgotPasswordShell,
@@ -18,6 +23,34 @@ export default function ForgotPasswordCodeScreen() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const busy = useRef(false);
+  const [checking, setChecking] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
+  const [wait, setWait] = useState(Number(route.params?.cooldownSeconds) || 60);
+
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const timer = setTimeout(() => setWait((current) => current - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  async function onResend() {
+    if (wait > 0 || resending || !email) return;
+    setResending(true);
+    setResent(false);
+    setError('');
+    try {
+      const result = await requestPasswordReset(email);
+      setCode('');
+      setResent(true);
+      setWait(Number(result?.cooldownSeconds) || 60);
+    } catch (err) {
+      setError(authErrorMessage(err));
+      setWait(Number(err?.response?.data?.retryAfterSeconds) || 0);
+    } finally {
+      setResending(false);
+    }
+  }
 
   async function onContinue() {
     if (!email) {
@@ -30,6 +63,8 @@ export default function ForgotPasswordCodeScreen() {
     }
     if (busy.current) return;
     busy.current = true;
+    setChecking(true);
+    setResent(false);
     setError('');
     try {
       const result = await verifyPasswordResetCode(email, code);
@@ -46,6 +81,7 @@ export default function ForgotPasswordCodeScreen() {
       setError(authErrorMessage(err));
     } finally {
       busy.current = false;
+      setChecking(false);
     }
   }
 
@@ -54,6 +90,8 @@ export default function ForgotPasswordCodeScreen() {
       onBack={() => navigation.goBack()}
       headerTitle={headerTitle}
       showBell={showBell}
+      title="Enter Code"
+      subtitle={`If an account exists for ${email}, we have emailed it a 6-digit code.`}
     >
       <Field
         label="Code"
@@ -66,7 +104,24 @@ export default function ForgotPasswordCodeScreen() {
         onClear={() => setCode('')}
       />
       <ErrorText message={error} />
-      <PrimaryButton label="Continue" onPress={onContinue} />
+      <PrimaryButton label="Continue" onPress={onContinue} loading={checking} />
+      {resent ? (
+        <Text style={{ marginTop: s(14), textAlign: 'center', fontSize: fs(12), color: MUTED }}>
+          A new code has been requested. Only the newest code works.
+        </Text>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: wait > 0 || resending }}
+        disabled={wait > 0 || resending}
+        onPress={onResend}
+        hitSlop={10}
+        style={{ marginTop: s(16), alignItems: 'center' }}
+      >
+        <Text style={{ fontSize: fs(13), fontWeight: '700', color: wait > 0 ? MUTED : BROWN }}>
+          {resending ? 'Sending...' : wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}
+        </Text>
+      </Pressable>
     </ForgotPasswordShell>
   );
 }

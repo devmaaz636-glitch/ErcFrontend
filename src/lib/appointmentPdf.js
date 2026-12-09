@@ -229,15 +229,27 @@ export async function downloadAppointmentPdf(detail = {}, options = {}) {
 
   try {
     if (Platform.OS === 'web') {
-      // Browser download via print-to-file isn't available the same way; open a blob share.
-      const { uri } = await Print.printToFileAsync({ html });
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(uri, {
-          mimeType: 'application/pdf',
-          dialogTitle: 'Download Appointment PDF',
-        });
-      }
-      return { uri, saved: true };
+      // expo-print cannot make a file in a browser (it returns nothing). Print the
+      // appointment from a hidden frame instead; "Save as PDF" is in the print dialog.
+      await new Promise((resolve, reject) => {
+        const frame = document.createElement('iframe');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+        frame.onload = () => {
+          try {
+            frame.contentWindow.document.title = fileName.replace(/\.pdf$/i, '');
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            resolve();
+          } catch (printError) {
+            reject(printError);
+          }
+          setTimeout(() => frame.remove(), 60000);
+        };
+        frame.srcdoc = html;
+        document.body.appendChild(frame);
+      });
+      return { uri: null, saved: true };
     }
 
     const cacheUri = await createPdfInCache(html, fileName);

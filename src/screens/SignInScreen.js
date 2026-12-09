@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,7 +17,13 @@ import { cssInterop } from 'nativewind';
 import Svg, { Circle, Path } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { authErrorMessage, isGoogleCancelled, signInWithEmail, signInWithGoogle } from '../lib/auth';
+import {
+  authErrorMessage,
+  GOOGLE_SIGN_IN_AVAILABLE,
+  isGoogleCancelled,
+  signInWithEmail,
+  signInWithGoogle,
+} from '../lib/auth';
 import { setKeepSignedIn } from '../lib/keepSignedIn';
 import { auth } from '../lib/firebase';
 import { getAuthenticatedUserProfile, getUserProfile, saveSignedInUser, withTimeout } from '../lib/users';
@@ -148,6 +155,8 @@ export default function SignInScreen() {
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const signingIn = useRef(false);
+  // 'email' | 'google' | null — drives the spinner on the button that was tapped.
+  const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const [notice, setNotice] = useState('');
@@ -156,45 +165,39 @@ export default function SignInScreen() {
   const logoHeight = logoWidth * (81 / 264);
   const photoHeight = Math.max(width * (434 / 430), height * 0.58);
 
+  // Do not restore remembered emails — prevents showing other roles' accounts.
   useEffect(() => {
-    // Always start with empty password. Never prefill staff/demo credentials.
-    setPassword('');
-    setRememberMe(true);
-
-    const fromSignupEmail = String(route.params?.email || '').trim();
-    if (route.params?.signedUp && fromSignupEmail) {
-      setEmail(fromSignupEmail);
-      AsyncStorage.removeItem(REMEMBER_KEY).catch(() => {});
-      return undefined;
-    }
-
-    // Do not restore remembered emails — prevents showing other roles' accounts.
     AsyncStorage.removeItem(REMEMBER_KEY).catch(() => {});
-    setEmail('');
-    return undefined;
-  }, [route.params?.signedUp, route.params?.email]);
+  }, []);
 
+  // One-off messages passed by the screen that sent us here. Each param is cleared
+  // once handled, so this must not undo anything when it runs again.
   useEffect(() => {
-    if (route.params?.signedUp) {
+    const { signedUp, loggedOut, googleHint, email: nextEmail } = route.params || {};
+    if (signedUp) {
+      setEmail(String(nextEmail || '').trim());
+      setPassword('');
       setToast('Account created. Please sign in.');
       navigation.setParams?.({ signedUp: undefined });
-      const timer = setTimeout(() => setToast(''), 2400);
-      return () => clearTimeout(timer);
     }
-    if (route.params?.googleHint) {
+    if (loggedOut) {
+      setEmail('');
+      setPassword('');
+      setRememberMe(true);
+      setToast('You logged out successfully');
+      navigation.setParams?.({ loggedOut: undefined });
+    }
+    if (googleHint) {
       setNotice('Tap "Sign in with Google". A new Google account becomes your patient account automatically.');
       navigation.setParams?.({ googleHint: undefined });
     }
-    if (!route.params?.loggedOut) return undefined;
-    setToast('You logged out successfully');
-    setEmail('');
-    setPassword('');
-    setRememberMe(true);
-    AsyncStorage.removeItem(REMEMBER_KEY).catch(() => {});
-    navigation.setParams?.({ loggedOut: undefined });
-    const timer = setTimeout(() => setToast(''), 2200);
+  }, [route.params, navigation]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(''), 2400);
     return () => clearTimeout(timer);
-  }, [route.params?.loggedOut, route.params?.signedUp, navigation]);
+  }, [toast]);
 
   async function persistRememberedEmail() {
     if (rememberMe) {
@@ -265,6 +268,7 @@ export default function SignInScreen() {
   async function handleGoogleSignIn() {
     if (signingIn.current) return;
     signingIn.current = true;
+    setBusy('google');
     setError('');
     setNotice('');
     try {
@@ -278,6 +282,7 @@ export default function SignInScreen() {
       }
     } finally {
       signingIn.current = false;
+      setBusy(null);
     }
   }
 
@@ -296,6 +301,7 @@ export default function SignInScreen() {
       return;
     }
     signingIn.current = true;
+    setBusy('email');
     setError('');
     try {
       await signInWithEmail(nextEmail, password);
@@ -306,6 +312,7 @@ export default function SignInScreen() {
       setError(authErrorMessage(signInError));
     } finally {
       signingIn.current = false;
+      setBusy(null);
     }
   }
 
@@ -508,32 +515,54 @@ export default function SignInScreen() {
 
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel="Sign In"
+                accessibilityState={{ disabled: Boolean(busy), busy: busy === 'email' }}
+                disabled={Boolean(busy)}
                 onPress={handleSignIn}
                 className="h-[54px] items-center justify-center rounded-full bg-splash"
+                style={{ opacity: busy ? 0.85 : 1 }}
               >
-                <Text allowFontScaling={false} className="text-[16px] font-semibold text-white">
-                  Sign In
-                </Text>
+                {busy === 'email' ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text allowFontScaling={false} className="text-[16px] font-semibold text-white">
+                    Sign In
+                  </Text>
+                )}
               </Pressable>
 
-              <View className="my-5 flex-row items-center">
-                <View className="h-px flex-1 bg-[#E8E1D9]" />
-                <Text allowFontScaling={false} className="mx-3 text-[13px] text-muted">
-                  OR
-                </Text>
-                <View className="h-px flex-1 bg-[#E8E1D9]" />
-              </View>
+              {GOOGLE_SIGN_IN_AVAILABLE ? (
+                <>
+                  <View className="my-5 flex-row items-center">
+                    <View className="h-px flex-1 bg-[#E8E1D9]" />
+                    <Text allowFontScaling={false} className="mx-3 text-[13px] text-muted">
+                      OR
+                    </Text>
+                    <View className="h-px flex-1 bg-[#E8E1D9]" />
+                  </View>
 
-              <Pressable
-                accessibilityRole="button"
-                onPress={handleGoogleSignIn}
-                className="h-[54px] flex-row items-center justify-center rounded-full border border-[#E8E1D9] bg-white"
-              >
-                <GoogleGlyph />
-                <Text allowFontScaling={false} className="ml-3 text-[15px] font-semibold text-ink">
-                  Sign in with Google
-                </Text>
-              </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={Boolean(busy)}
+                    onPress={handleGoogleSignIn}
+                    className="h-[54px] flex-row items-center justify-center rounded-full border border-[#E8E1D9] bg-white"
+                  >
+                    {busy === 'google' ? (
+                      <ActivityIndicator color={colors.brand} />
+                    ) : (
+                      <>
+                        <GoogleGlyph />
+                        <Text
+                          allowFontScaling={false}
+                          className="ml-3 text-[15px] font-semibold text-ink"
+                        >
+                          Sign in with Google
+                        </Text>
+                      </>
+                    )}
+                  </Pressable>
+                </>
+              ) : null}
 
               {notice ? (
                 <Text

@@ -19,6 +19,7 @@ export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState(route.params?.email || '');
   const [error, setError] = useState('');
   const busy = useRef(false);
+  const [sending, setSending] = useState(false);
 
   async function onContinue() {
     const nextEmail = email.trim();
@@ -28,18 +29,28 @@ export default function ForgotPasswordScreen() {
     }
     if (busy.current) return;
     busy.current = true;
+    setSending(true);
     setError('');
-    try {
-      await requestPasswordReset(nextEmail);
+    const openCodeStep = (cooldownSeconds) =>
       navigation.navigate('ForgotPasswordCode', {
         email: nextEmail,
         from,
         headerTitle,
+        cooldownSeconds,
       });
+    try {
+      const result = await requestPasswordReset(nextEmail);
+      openCodeStep(result?.cooldownSeconds);
     } catch (err) {
-      setError(authErrorMessage(err));
+      // A code was sent moments ago and is still valid: go on and let them type it.
+      if (err?.response?.data?.error === 'COOLDOWN') {
+        openCodeStep(err.response.data.retryAfterSeconds);
+      } else {
+        setError(authErrorMessage(err));
+      }
     } finally {
       busy.current = false;
+      setSending(false);
     }
   }
 
@@ -59,7 +70,7 @@ export default function ForgotPasswordScreen() {
         onClear={() => setEmail('')}
       />
       <ErrorText message={error} />
-      <PrimaryButton label="Continue" onPress={onContinue} />
+      <PrimaryButton label="Continue" onPress={onContinue} loading={sending} />
     </ForgotPasswordShell>
   );
 }

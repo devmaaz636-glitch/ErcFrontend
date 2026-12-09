@@ -26,6 +26,10 @@ import { roleLabel, useSession } from '../context/SessionContext';
 import { useClinicData } from '../context/ClinicDataContext';
 import { navigateToTab, TAB_ROUTES } from '../navigation/tabRoutes';
 import { notifyProfileUpdated } from '../lib/notifyEvents';
+import { auth } from '../lib/firebase';
+import { updateProfile } from 'firebase/auth';
+import { getAuthenticatedUserProfile, saveSignedInUser } from '../lib/users';
+import { savePatientProfile } from '../lib/patientPortal';
 import { colors } from '../theme';
 
 const BROWN = colors.brand;
@@ -305,6 +309,8 @@ export default function EditProfileScreen() {
   const { dashboard } = useClinicData();
   const sessionUser = sessionUserRaw ?? {};
   const isManager = sessionUser.role === 'clinic_manager';
+  const isDoctor = sessionUser.role === 'doctor';
+  const isPatient = sessionUser.role === 'patient';
 
   const regions = route.params?.regions?.length ? route.params.regions : REGIONS;
   // Session is source of truth; route params only fill gaps on first open.
@@ -445,6 +451,19 @@ export default function EditProfileScreen() {
     try {
       setSaving(true);
       const before = { ...user };
+      // Keep the change on the server too, otherwise it is lost on logout or on another phone.
+      if (isPatient) {
+        let gender = user.gender;
+        if (!['Female', 'Male', 'Prefer not to say'].includes(gender)) {
+          const profile = await getAuthenticatedUserProfile({ forceRefresh: true }).catch(() => null);
+          gender = profile?.gender || 'Prefer not to say';
+        }
+        await savePatientProfile({ name: updated.name, region: nextRegion, gender, phone: user.phone || '' });
+      }
+      if (!isDoctor && auth.currentUser && updated.name !== before.name) {
+        await updateProfile(auth.currentUser, { displayName: updated.name }).catch(() => {});
+        saveSignedInUser(auth.currentUser, { name: updated.name }).catch(() => {});
+      }
       await updateUser(updated);
       setUser(updated);
       // Email + in-app (and push if enabled) — does not block navigation.
@@ -456,7 +475,7 @@ export default function EditProfileScreen() {
         navigateToTab(navigation, TAB_ROUTES.Profile);
       }
     } catch (e) {
-      Alert.alert('Could not save', 'Something went wrong while saving your profile. Please try again.');
+      Alert.alert('Could not save', e?.message || 'Something went wrong while saving your profile. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -598,6 +617,7 @@ export default function EditProfileScreen() {
                 placeholder="Ahsan"
                 showClear
                 onClear={() => setName('')}
+                editable={!isDoctor}
               />
               <LockedEmailField
                 label="Email"

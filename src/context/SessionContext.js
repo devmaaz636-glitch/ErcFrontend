@@ -123,7 +123,7 @@ export function SessionProvider({ children }) {
         : '');
     const display =
       // A doctor's name always comes from their doctor record.
-      (authoritativeRole === 'doctor' && backendUser?.name) ||
+      ((authoritativeRole === 'doctor' || authoritativeRole === 'patient') && backendUser?.name) ||
       (sameUserCache && local.name) ||
       remote?.displayName ||
       remote?.name ||
