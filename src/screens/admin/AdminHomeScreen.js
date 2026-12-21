@@ -6,7 +6,7 @@ import Text from '../../components/AppText';
 import UserAvatar from '../../components/UserAvatar';
 import { AdminScreen } from '../../components/admin/AdminUI';
 import { GradientFill, GradientStatGrid, ProgressBar } from '../../components/admin/AdminCards';
-import { AdminRegionGlobe, AdminRegionLabel } from '../../components/admin/AdminRegionPicker';
+import { AdminRegionGlobe } from '../../components/admin/AdminRegionPicker';
 import { useAdminRegion } from '../../components/admin/adminRegion';
 import { StateNotice } from '../../components/doctor/DoctorUI';
 import { SearchField, SectionHeader } from '../../components/ui';
@@ -127,9 +127,6 @@ export default function AdminHomeScreen() {
             <Text style={{ fontSize: fs(14), fontWeight: '700', color: colors.ink }} numberOfLines={1}>
               Hi, {user?.name || 'there'} 👋
             </Text>
-            <View style={{ marginTop: 2 }}>
-              <AdminRegionLabel />
-            </View>
           </View>
         </>
       }

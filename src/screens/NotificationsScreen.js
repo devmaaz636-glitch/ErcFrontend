@@ -115,8 +115,26 @@ export default function NotificationsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      refresh?.().catch(() => {});
-    }, [refresh])
+      let cancelled = false;
+      (async () => {
+        try {
+          await refresh?.();
+        } catch {
+          /* keep cached feed */
+        }
+        // Opening the inbox counts as viewed — clear the badge for every role.
+        if (!cancelled) {
+          try {
+            await markAllRead?.();
+          } catch {
+            /* optimistic mark still applied in context */
+          }
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, [refresh, markAllRead])
   );
 
   // Only unread — tapping a row marks it read and hides it from this list.
