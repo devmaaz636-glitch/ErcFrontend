@@ -62,7 +62,7 @@
     "login": "expo login",
     "logout": "expo logout",
     "web": "expo start --web",
-    "test": "node --test test/"
+    "test": "node --test \"test/**/*.test.js\""
   },
   "private": true,
   "devDependencies": {
