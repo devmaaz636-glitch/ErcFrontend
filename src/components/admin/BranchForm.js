@@ -3,7 +3,7 @@ import { PrimaryButton } from '../ui';
 import { Choice, Field, Sheet } from './AdminUI';
 import { scale as s } from '../../utils/responsive';
 
-const EMPTY = { name: '', city: '', region: '', address: '', phone: '', email: '' };
+const EMPTY = { name: '', city: '', region: '', address: '', phone: '', email: '', timeZone: '' };
 
 export default function BranchForm({ visible, branch, regions, onClose, onSubmit }) {
   const [values, setValues] = useState(EMPTY);
@@ -36,6 +36,7 @@ export default function BranchForm({ visible, branch, regions, onClose, onSubmit
       <Field label="City" value={values.city} onChangeText={set('city')} />
       <Choice label="Region" options={regions} value={values.region} onChange={set('region')} />
       <Field label="Address" value={values.address} onChangeText={set('address')} multiline />
+      <Field label="Time zone (for example Asia/Dubai)" value={values.timeZone} onChangeText={set('timeZone')} autoCapitalize="none" />
       <Field label="Phone" value={values.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
       <Field label="Email" value={values.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
       <PrimaryButton

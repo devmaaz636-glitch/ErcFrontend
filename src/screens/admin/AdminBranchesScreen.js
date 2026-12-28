@@ -45,7 +45,7 @@ function BranchCard({ item, onPress }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
           <Ionicons name="location-outline" size={s(10)} color={colors.desc} />
           <Text style={{ fontSize: fs(9), color: colors.desc, marginLeft: 3 }} numberOfLines={1}>
-            {item.city}, {item.region}
+            {item.city}, {item.region}{item.timeZone ? ` · ${item.timeZone}` : ''}
           </Text>
         </View>
         <Text style={{ fontSize: fs(9), color: colors.mutedBrand, marginTop: 3 }} numberOfLines={1}>
