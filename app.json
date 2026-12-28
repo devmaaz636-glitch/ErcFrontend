@@ -13,7 +13,8 @@
       "bundleIdentifier": "com.enfieldroyal.clinics",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "package": "com.enfieldroyal.clinics",
@@ -22,7 +23,8 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -64,7 +66,8 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#BF824F"
         }
-      ]
+      ],
+      "@react-native-google-signin/google-signin"
     ]
   }
 }

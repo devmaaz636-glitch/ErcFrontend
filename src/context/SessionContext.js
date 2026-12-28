@@ -103,7 +103,7 @@ export function SessionProvider({ children }) {
 
     // A cached token can briefly pre-date an administrator role assignment.
     // Retry the claims once only when none of the sources identifies a role.
-    if (!normalizeRole(claims.role) && !normalizeRole(backendUser?.role) && !normalizeRole(remote?.role)) {
+    if (!normalizeRole(claims.role) && !normalizeRole(backendUser?.role)) {
       try {
         claims = (await firebaseUser.getIdTokenResult(true)).claims || claims;
       } catch {
@@ -116,11 +116,9 @@ export function SessionProvider({ children }) {
     const authoritativeRole =
       normalizeRole(claims.role) ||
       normalizeRole(backendUser?.role) ||
-      normalizeRole(remote?.role) ||
-      (emailLower === 'ercdoctor@gmail.com' ? 'doctor' : '') ||
-      (claims.branchId || claims.clinicId || backendUser?.branchId || backendUser?.clinicId
-        ? 'clinic_manager'
-        : '');
+      // The Firestore profile is editable by its owner, so its role is never trusted.
+      // The test doctor shortcut exists in development builds only.
+      (__DEV__ && emailLower === 'ercdoctor@gmail.com' ? 'doctor' : '');
     const display =
       // A doctor's name always comes from their doctor record.
       ((authoritativeRole === 'doctor' || authoritativeRole === 'patient') && backendUser?.name) ||

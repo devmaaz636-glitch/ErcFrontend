@@ -182,6 +182,20 @@ export async function unregisterPushDevice(token) {
   }
 }
 
+/**
+ * Stop this phone receiving the signed-in person's alerts. Called before sign-out,
+ * so the next person using the phone never sees someone else's appointments.
+ */
+export async function unregisterCurrentPushDevice() {
+  if (isExpoGoRuntime() || !loadPushNative()) return;
+  try {
+    const token = await getExpoPushToken();
+    if (token) await unregisterPushDevice(token);
+  } catch {
+    /* sign-out must never fail because of push */
+  }
+}
+
 export function addNotificationReceivedListener(handler) {
   if (isExpoGoRuntime() || !loadPushNative() || !Notifications?.addNotificationReceivedListener) {
     return { remove: () => {} };

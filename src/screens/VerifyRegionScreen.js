@@ -188,6 +188,10 @@ export default function VerifyRegionScreen() {
       setError('Select your region and region code.');
       return;
     }
+    if (nextCode !== String(region.code || '')) {
+      setError('That region code is not correct for the selected region.');
+      return;
+    }
     if (starting) return;
     setStarting(true);
     setError('');
@@ -212,12 +216,13 @@ export default function VerifyRegionScreen() {
 
       const isDoctorFlow =
         isDoctorRole(role) ||
-        String(user?.email || auth.currentUser?.email || '')
-          .trim()
-          .toLowerCase() === 'ercdoctor@gmail.com';
+        (__DEV__ &&
+          String(user?.email || auth.currentUser?.email || '')
+            .trim()
+            .toLowerCase() === 'ercdoctor@gmail.com');
       const isPatientFlow = !isDoctorFlow && isPatientRole(role);
       const isManagerFlow =
-        !isDoctorFlow && !isPatientFlow && (isClinicManagerRole(role) || Boolean(branchId));
+        !isDoctorFlow && !isPatientFlow && isClinicManagerRole(role);
       const isAdminFlow =
         !isDoctorFlow && !isPatientFlow && !isManagerFlow && isAdminRole(role);
 

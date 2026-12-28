@@ -22,6 +22,7 @@ import { ClinicDataProvider } from './src/context/ClinicDataContext';
 import { NotificationsProvider } from './src/context/NotificationsContext';
 import { PatientDataProvider } from './src/context/PatientDataContext';
 import { colors } from './src/theme';
+import { navigationRef } from './src/lib/navigationRef';
 import MainTabs from './src/navigation/MainTabs';
 import ManagerTabs from './src/navigation/ManagerTabs';
 import DoctorTabs from './src/navigation/DoctorTabs';
@@ -98,7 +99,7 @@ export default function App() {
               ExpoSplashScreen.hideAsync().catch(() => {});
             }}
           >
-            <NavigationContainer>
+            <NavigationContainer ref={navigationRef}>
               <Stack.Navigator
                 screenOptions={{
                   headerShown: false,

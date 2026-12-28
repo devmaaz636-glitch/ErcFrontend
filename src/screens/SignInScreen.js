@@ -23,6 +23,7 @@ import {
   isGoogleCancelled,
   signInWithEmail,
   signInWithGoogle,
+  signOutUser,
 } from '../lib/auth';
 import { setKeepSignedIn } from '../lib/keepSignedIn';
 import { auth } from '../lib/firebase';
@@ -173,7 +174,11 @@ export default function SignInScreen() {
   // One-off messages passed by the screen that sent us here. Each param is cleared
   // once handled, so this must not undo anything when it runs again.
   useEffect(() => {
-    const { signedUp, loggedOut, googleHint, email: nextEmail } = route.params || {};
+    const { signedUp, loggedOut, googleHint, sessionEnded, email: nextEmail } = route.params || {};
+    if (sessionEnded) {
+      setError('Your session has ended. Please sign in again.');
+      navigation.setParams?.({ sessionEnded: undefined });
+    }
     if (signedUp) {
       setEmail(String(nextEmail || '').trim());
       setPassword('');
@@ -200,11 +205,8 @@ export default function SignInScreen() {
   }, [toast]);
 
   async function persistRememberedEmail() {
-    if (rememberMe) {
-      await AsyncStorage.setItem(REMEMBER_KEY, email.trim());
-    } else {
-      await AsyncStorage.removeItem(REMEMBER_KEY);
-    }
+    // No email address is stored: "Keep me signed in" only keeps the login itself.
+    await AsyncStorage.removeItem(REMEMBER_KEY);
   }
 
   // Everything that happens after Firebase accepts the login: claims, patient
@@ -253,6 +255,15 @@ export default function SignInScreen() {
         uid,
       });
       return;
+      }
+
+      // Super admins work in the web portal; the phone app has no workspace for them.
+      const claimRole = String(claims.role || '').trim().toLowerCase().replace(/[-\s]+/g, '_');
+      if (claimRole === 'super_admin' || claimRole === 'superadmin') {
+        await signOutUser().catch(() => {});
+        throw Object.assign(new Error('Super admin accounts sign in on the web portal, not in the app.'), {
+          code: 'APP_ROLE_UNSUPPORTED',
+        });
       }
 
       // The head-office admin covers every region, so there is none to verify.
@@ -495,7 +506,7 @@ export default function SignInScreen() {
                     ) : null}
                   </View>
                   <Text allowFontScaling={false} className="text-[14px] text-muted">
-                    Remember me
+                    Keep me signed in
                   </Text>
                 </Pressable>
 

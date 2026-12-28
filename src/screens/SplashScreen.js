@@ -14,11 +14,11 @@ import { fontFamily } from '../theme/fonts';
 cssInterop(Image, { className: 'style' });
 
 const WORDMARK = 'ENFIELD ROYAL CLINICS';
-const START_ANGLE = -70; // degrees the arch starts rotated to the left
+const START_ANGLE = -70; 
 const LOGO_DURATION = 700;
 const ARC_DELAY = 350;
 const ARC_DURATION = 1500;
-const SPLASH_TOTAL = 3200; // how long the splash stays before going to SignIn
+const SPLASH_TOTAL = 3200; 
 
 function getSplashLayout(width, height, insets) {
   const bottomInset = Math.max(insets.bottom, 10);

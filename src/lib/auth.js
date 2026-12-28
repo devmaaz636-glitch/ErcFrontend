@@ -5,6 +5,7 @@ import {
   GoogleAuthProvider,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  signInWithCredential,
   signInWithPopup,
   signInWithEmailAndPassword,
   signOut,
@@ -12,6 +13,8 @@ import {
 } from 'firebase/auth';
 import { api } from './api';
 import { clearKeepSignedIn } from './keepSignedIn';
+import { unregisterCurrentPushDevice } from './pushNotifications';
+import { getNativeGoogleIdToken, nativeGoogleAvailable, signOutNativeGoogle } from './googleNative';
 import { auth } from './firebase';
 import {
   confirmNewPassword,
@@ -36,8 +39,8 @@ function isNetworkError(error) {
   );
 }
 
-/** Phones have no Google sign-in library yet, so the button is only offered on web. */
-export const GOOGLE_SIGN_IN_AVAILABLE = Platform.OS === 'web';
+/** Web uses the Google pop-up; phones use the native Google Sign-In (installed builds only, not Expo Go). */
+export const GOOGLE_SIGN_IN_AVAILABLE = Platform.OS === 'web' || nativeGoogleAvailable();
 
 export function signInWithEmail(email, password) {
   // The token issued by sign-in already carries the account's claims.
@@ -47,29 +50,36 @@ export function signInWithEmail(email, password) {
 /**
  * Sign in (or register) with Google. First-time accounts are made patients by
  * the backend; existing roles are never changed.
- * Works on web. Phones need a development build with a native Google sign-in
- * library, which is not installed yet.
+ * Web uses a pop-up; phones use the native Google Sign-In library.
  */
 export async function signInWithGoogle() {
-  if (Platform.OS !== 'web') {
-    throw Object.assign(
-      new Error('Google sign-in on phones needs a development build with Google Sign-In set up.'),
-      { code: 'auth/google-native-unavailable' }
-    );
+  let result;
+  if (Platform.OS === 'web') {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    result = await signInWithPopup(auth, provider);
+  } else {
+    // Native account picker, then hand the Google token to Firebase.
+    const idToken = await getNativeGoogleIdToken();
+    result = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
   }
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  const result = await signInWithPopup(auth, provider);
 
   const token = await result.user.getIdTokenResult(false);
   if (!token.claims?.role) {
-    await api.post(
-      '/api/auth/google/complete',
-      {},
-      { headers: { Authorization: `Bearer ${token.token}` } }
-    );
-    // Pick up the freshly assigned role claim.
-    await result.user.getIdToken(true);
+    try {
+      await api.post(
+        '/api/auth/google/complete',
+        {},
+        { headers: { Authorization: `Bearer ${token.token}` } }
+      );
+      // Pick up the freshly assigned role claim.
+      await result.user.getIdToken(true);
+    } catch (error) {
+      // Never stay signed in to an account that could not be given a role.
+      await signOutNativeGoogle();
+      await signOut(auth).catch(() => {});
+      throw error;
+    }
   }
   return result;
 }
@@ -126,7 +136,10 @@ export function saveNewPassword(_email, password, resetToken) {
 }
 
 export async function signOutUser() {
+  // Needs the still-valid session, so it goes first (and never for longer than 3 s).
+  await Promise.race([unregisterCurrentPushDevice(), new Promise((resolve) => setTimeout(resolve, 3000))]);
   await clearKeepSignedIn();
+  await signOutNativeGoogle();
   return signOut(auth);
 }
 
@@ -182,8 +195,11 @@ export function authErrorMessage(error) {
 
   if (error?.response?.data?.message || error?.response?.data?.error) {
     const apiMessage = error.response.data.message || error.response.data.error;
-    if (error.response?.status === 401 || error.response?.data?.error === 'INVALID_CREDENTIALS') {
+    if (error.response?.data?.error === 'INVALID_CREDENTIALS') {
       return 'Email or password is incorrect.';
+    }
+    if (error.response?.status === 401) {
+      return 'Your session has ended. Please sign in again.';
     }
     return typeof apiMessage === 'string' ? apiMessage : resetMessage;
   }
