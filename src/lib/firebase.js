@@ -2,7 +2,9 @@ import { getApp, getApps, initializeApp } from 'firebase/app';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FirebaseAuth from 'firebase/auth';
 import { getFirestore, initializeFirestore } from 'firebase/firestore';
+import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { createSecureStorage } from './secureStorage';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDIdGSzIPL_j6iIxsYt9JV-2ZJMYqFaZ98',
@@ -25,9 +27,9 @@ const {
 } = FirebaseAuth;
 
 function nativePersistence() {
-  // Only present in Firebase's React Native build.
+  // Only present in Firebase's React Native build. The login is kept in secure storage.
   return typeof FirebaseAuth.getReactNativePersistence === 'function'
-    ? FirebaseAuth.getReactNativePersistence(AsyncStorage)
+    ? FirebaseAuth.getReactNativePersistence(createSecureStorage(SecureStore, AsyncStorage))
     : inMemoryPersistence;
 }
 

@@ -61,7 +61,8 @@
     "whoami": "expo whoami",
     "login": "expo login",
     "logout": "expo logout",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "node --test test/"
   },
   "private": true,
   "devDependencies": {
