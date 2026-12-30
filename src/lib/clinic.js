@@ -189,6 +189,17 @@ export function createManagerDoctor(body) {
   return mutateDoctor('post', '/api/manager/doctors', body);
 }
 
+/** Gives an existing doctor of this branch a sign-in; they are emailed a link to set a password. */
+export async function inviteManagerDoctor(id, email) {
+  const headers = await authHeaders();
+  try {
+    const { data } = await api.post(`/api/manager/doctors/${encodeURIComponent(id)}/login`, { email }, { headers });
+    return data;
+  } catch (error) {
+    throw unwrap(error);
+  }
+}
+
 export function updateManagerDoctor(id, body) {
   return mutateDoctor('patch', `/api/manager/doctors/${encodeURIComponent(id)}`, body);
 }

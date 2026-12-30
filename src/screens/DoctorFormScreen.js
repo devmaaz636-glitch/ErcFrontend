@@ -26,7 +26,12 @@ import SelectScheduleModal, {
   summarizeWeeklySchedule,
 } from '../components/SelectScheduleModal';
 import { useClinicData } from '../context/ClinicDataContext';
-import { createManagerDoctor, fetchManagerTreatments, updateManagerDoctor } from '../lib/clinic';
+import {
+  createManagerDoctor,
+  fetchManagerTreatments,
+  inviteManagerDoctor,
+  updateManagerDoctor,
+} from '../lib/clinic';
 import { useTopPadding } from '../utils/responsive';
 
 /**
@@ -173,11 +178,22 @@ export default function DoctorFormScreen() {
       availability: 'Available',
       status: 'active',
     };
+    const address = email.trim().toLowerCase();
+    // A new doctor with an email also gets a sign-in: we email them a link to set a password.
+    if (!editing && address) body.invite = true;
     try {
       body.photo = await uploadImage(photo);
       const saved = editing
         ? await updateManagerDoctor(existing.id, body)
         : await createManagerDoctor(body);
+      if (editing && address && existing.hasLogin === false) {
+        try {
+          await inviteManagerDoctor(existing.id, address);
+        } catch (inviteError) {
+          setError(`Saved, but the sign-in invitation was not sent: ${inviteError.message}`);
+          return;
+        }
+      }
       await refresh({ force: true });
       navigation.replace('DoctorDetail', {
         doctorId: saved.id,
@@ -255,7 +271,11 @@ export default function DoctorFormScreen() {
         </View>
 
         <Field
-          label="Login email (optional, lets this doctor sign in)"
+          label={
+            editing && existing?.hasLogin !== false
+              ? 'Login email'
+              : "Doctor's email (we email them a link to set a password and sign in)"
+          }
           value={email}
           onChangeText={setEmail}
           placeholder="doctor@clinic.com"
