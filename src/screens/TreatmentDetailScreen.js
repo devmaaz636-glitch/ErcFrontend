@@ -544,7 +544,6 @@ export default function TreatmentDetailScreen() {
   const [savingSection, setSavingSection] = useState(false);
   const [sectionError, setSectionError] = useState('');
 
-  const [price, setPrice] = useState('');
   const [duration, setDuration] = useState('');
   const [sessions, setSessions] = useState('');
   const [department, setDepartment] = useState('');
@@ -649,7 +648,6 @@ export default function TreatmentDetailScreen() {
   function openInfoEditor() {
     setMenuOpen(false);
     setSectionError('');
-    setPrice(item?.price != null ? String(item.price) : '');
     setDuration(item?.duration || item?.durationLabel || '');
     setSessions(item?.sessions != null ? String(item.sessions) : '12');
     setDepartment(item?.department || item?.category || '');
@@ -718,11 +716,6 @@ export default function TreatmentDetailScreen() {
 
   async function saveInfo() {
     if (!item?.id || savingSection) return;
-    const priceNumber = Number(String(price).replace(/,/g, '').trim());
-    if (!Number.isFinite(priceNumber) || priceNumber < 0) {
-      setSectionError('Enter a valid price.');
-      return;
-    }
     if (!String(duration).trim()) {
       setSectionError('Enter treatment duration.');
       return;
@@ -737,7 +730,6 @@ export default function TreatmentDetailScreen() {
       const saved = await updateManagerTreatment(item.id, {
         name: item.name,
         description: item.description || '',
-        price: priceNumber,
         duration: String(duration).trim(),
         sessions: Number(String(sessions).replace(/,/g, '').trim()) || 12,
         department: department.trim(),
@@ -767,7 +759,6 @@ export default function TreatmentDetailScreen() {
       const saved = await updateManagerTreatment(item.id, {
         name: item.name,
         description: item.description || '',
-        price: item.price,
         duration: item.duration,
         sessions: item.sessions,
         department: item.department || item.category,
@@ -797,7 +788,6 @@ export default function TreatmentDetailScreen() {
       const saved = await updateManagerTreatment(item.id, {
         name: basicName.trim(),
         description: basicDescription.trim(),
-        price: item.price,
         duration: item.duration,
         sessions: item.sessions,
         department: item.department || item.category,
@@ -1020,11 +1010,6 @@ export default function TreatmentDetailScreen() {
                     }}
                   >
                     <InfoTile
-                      icon="cash-outline"
-                      value={item.priceLabel || `${item.currency || 'AED'} ${item.price ?? '—'}`}
-                      label="Price per Session"
-                    />
-                    <InfoTile
                       icon="time-outline"
                       value={item.durationLabel || `${item.durationMin || 30} min`}
                       label="Duration"
@@ -1102,9 +1087,6 @@ export default function TreatmentDetailScreen() {
         <Text style={{ color: theme.colors.secondaryText, fontSize: fs(11), marginBottom: s(14) }}>
           Update only the treatment details shown in this section.
         </Text>
-        <FieldLabel>Price ({item?.currency || 'AED'})</FieldLabel>
-        <RoundedField value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="e.g. 500" />
-        <View style={{ height: s(14) }} />
         <FieldLabel>Duration</FieldLabel>
         <RoundedField value={duration} onChangeText={setDuration} placeholder="e.g. 30 Minutes" />
         <View style={{ height: s(14) }} />

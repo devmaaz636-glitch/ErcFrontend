@@ -11,11 +11,7 @@ import BookingCalendar, { toDateKey } from '../components/BookingCalendar';
 import { IconCircleButton, PrimaryButton } from '../components/ui';
 import { useSession } from '../context/SessionContext';
 import { navigateToTab, TAB_ROUTES } from '../navigation/tabRoutes';
-import {
-  clinicMapsUrl,
-  getPatientClinic,
-  patientTreatmentPrice,
-} from '../lib/patientClinic';
+import { clinicMapsUrl, getPatientClinic } from '../lib/patientClinic';
 import { colors, shadows, spacing } from '../theme';
 import { fs, scale as s, useTopPadding } from '../utils/responsive';
 import { usePatientData } from '../context/PatientDataContext';
@@ -216,12 +212,6 @@ export default function PatientAppointmentDetailScreen() {
       user?.city,
     ]
   );
-  const priced = useMemo(
-    () =>
-      patientTreatmentPrice(appointment.basePrice ?? 600, user?.region || user?.displayRegion || user),
-    [appointment.basePrice, user?.region, user?.displayRegion]
-  );
-
   const status = appointment.status || 'pending';
   const treatment = appointment.treatment || 'Treatment';
   const department = appointment.department || departmentFromTreatment(treatment);
@@ -325,12 +315,6 @@ export default function PatientAppointmentDetailScreen() {
                 <Text style={{ fontSize: fs(11), color: colors.desc }}>Duration</Text>
                 <Text style={{ marginTop: 4, fontSize: fs(13), fontWeight: '700', color: colors.ink }}>
                   {duration}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: fs(11), color: colors.desc }}>Treatment Price</Text>
-                <Text style={{ marginTop: 4, fontSize: fs(13), fontWeight: '700', color: colors.ink }}>
-                  {appointment.priceLabel || priced.priceLabel}
                 </Text>
               </View>
             </View>

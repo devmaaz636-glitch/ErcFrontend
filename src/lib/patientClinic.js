@@ -1,4 +1,4 @@
-import { normalizeRegionKey, REGION_CURRENCY, formatRegionPrice } from './regionPricing';
+import { normalizeRegionKey, REGION_CURRENCY } from './regionPricing';
 
 const TAGLINE = 'Discover exclusive offers and experience the beauty you deserve.';
 
@@ -317,18 +317,6 @@ export function clinicMapEmbedHtml(clinic) {
   </script>
 </body>
 </html>`;
-}
-
-export function patientTreatmentPrice(basePrice = 600, userOrRegion) {
-  const region =
-    typeof userOrRegion === 'string'
-      ? normalizeRegionKey(userOrRegion)
-      : resolvePatientRegion(userOrRegion);
-  const priced = formatRegionPrice(basePrice, region, '');
-  return {
-    ...priced,
-    priceLabel: `${priced.currency} ${Number(priced.price).toLocaleString('en-US')}`.trim(),
-  };
 }
 
 const REGION_FLAGS = {

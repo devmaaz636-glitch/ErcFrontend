@@ -252,10 +252,6 @@ export default function AppointmentRequestDetailScreen() {
                       <Text style={{ color: theme.colors.text, fontSize: fs(8, 7) }}>Duration</Text>
                       <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 4 }}>{request.duration || '—'}</Text>
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: theme.colors.text, fontSize: fs(8, 7) }}>Treatment Price</Text>
-                      <Text style={{ color: theme.colors.secondaryText, fontSize: fs(8, 7), marginTop: 4 }}>{request.priceLabel || '—'}</Text>
-                    </View>
                   </View>
                 </Card>
               </Section>

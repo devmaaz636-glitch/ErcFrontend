@@ -210,7 +210,7 @@ export default function TreatmentsTabScreen() {
       const catOk = category === 'All' || item.category === category || item.department === category;
       if (!catOk) return false;
       if (!q) return true;
-      const hay = `${item.name || ''} ${item.category || ''} ${item.department || ''} ${item.description || ''} ${item.duration || ''} ${item.priceLabel || ''}`;
+      const hay = `${item.name || ''} ${item.category || ''} ${item.department || ''} ${item.description || ''} ${item.duration || ''}`;
       return hay.toLowerCase().includes(q);
     });
   }, [items, category, query]);

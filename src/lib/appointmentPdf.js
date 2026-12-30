@@ -121,7 +121,6 @@ export function buildAppointmentPdfHtml(detail = {}) {
     ${row('Treatment', detail.treatment)}
     ${row('Department', detail.department)}
     ${row('Duration', detail.duration)}
-    ${row('Treatment Price', detail.price)}
   </table>
 
   <h2>Selected Doctor</h2>

@@ -10,7 +10,7 @@ import { fetchAdminTreatments, retireAdminTreatment, saveAdminTreatment } from '
 import { colors } from '../../theme';
 import { fs, scale as s } from '../../utils/responsive';
 
-const EMPTY = { name: '', department: '', description: '', durationMin: '', sessions: '', price: '' };
+const EMPTY = { name: '', department: '', description: '', durationMin: '', sessions: '' };
 
 export default function AdminTreatmentsScreen() {
   const loader = useCallback(fetchAdminTreatments, []);
@@ -30,7 +30,6 @@ export default function AdminTreatmentsScreen() {
             description: item.description || '',
             durationMin: String(item.durationMin),
             sessions: String(item.sessions),
-            price: String(item.price),
           }
         : { ...EMPTY }
     );
@@ -57,10 +56,10 @@ export default function AdminTreatmentsScreen() {
       { text: 'Retire', style: 'destructive', onPress: () => run(() => retireAdminTreatment(form.id)) },
     ]);
 
-  const complete = form && form.name.trim() && form.department && form.durationMin && form.sessions && form.price !== '';
+  const complete = form && form.name.trim() && form.department && form.durationMin && form.sessions;
 
   return (
-    <AdminScreen title="Treatment Catalog" subtitle="Base prices in AED; branches show their own currency">
+    <AdminScreen title="Treatment Catalog" subtitle="Treatments patients can book as consultations">
       <PrimaryButton label="Add Treatment" size="sm" onPress={() => open(null)} style={{ marginTop: s(14), width: '100%' }} />
       <StateNotice
         loading={loading && !data}
@@ -88,7 +87,6 @@ export default function AdminTreatmentsScreen() {
           }
           title={t.name}
           line={`${t.department} · ${t.durationMin} min · ${t.sessions} session(s)`}
-          tag={`AED ${Math.round(t.price).toLocaleString('en-US')}`}
           onPress={() => open(t)}
         />
       ))}
@@ -99,7 +97,6 @@ export default function AdminTreatmentsScreen() {
         <Field label="Description" value={form?.description || ''} onChangeText={set('description')} multiline />
         <Field label="Duration in minutes" value={form?.durationMin || ''} onChangeText={set('durationMin')} keyboardType="number-pad" />
         <Field label="Number of sessions" value={form?.sessions || ''} onChangeText={set('sessions')} keyboardType="number-pad" />
-        <Field label="Price in AED" value={form?.price || ''} onChangeText={set('price')} keyboardType="decimal-pad" />
         <PrimaryButton
           label="Save Treatment"
           loading={saving}

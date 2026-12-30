@@ -137,7 +137,6 @@ export default function PatientTreatmentDetailScreen() {
   const doctors = (portalDoctors || []).filter(
     (doc) => normalizeDepartment(doc.department) === normalizeDepartment(department)
   );
-  const price = Number(item.price ?? item.basePrice ?? 0);
   const sessions = Number(item.sessions ?? 0);
   const duration = item.duration || (item.durationMin ? `${item.durationMin} min` : '—');
 
@@ -260,7 +259,6 @@ export default function PatientTreatmentDetailScreen() {
               marginTop: s(12),
             }}
           >
-            <InfoTile icon="cash-outline" value={`AED ${price}`} label="Price Per Session" />
             <InfoTile icon="time-outline" value={duration} label="Duration" />
             <InfoTile icon="people-outline" value={String(sessions)} label="Sessions" />
             <InfoTile icon="business-outline" value={department} label="Department" />

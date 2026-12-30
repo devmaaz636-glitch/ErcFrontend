@@ -115,8 +115,7 @@ export default function AdminAppointmentScreen() {
               value={data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US') : ''}
             />
             <MetaRow icon="business-outline" label="Clinic" value={data.branchName} />
-            <MetaRow icon="location-outline" label="Region" value={data.region} />
-            <MetaRow icon="pricetag-outline" label="Price" value={data.priceLabel} last />
+            <MetaRow icon="location-outline" label="Region" value={data.region} last />
           </Section>
 
           <PrimaryButton

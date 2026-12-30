@@ -19,7 +19,6 @@ import {
   saveDoctorPatientMedical,
   updateDoctorAppointment,
 } from '../lib/doctorPortal';
-import { formatRegionPrice } from '../lib/regionPricing';
 import { colors, spacing } from '../theme';
 import { fs, scale as s, useTopPadding } from '../utils/responsive';
 
@@ -114,9 +113,6 @@ export default function DoctorReviewHistoryScreen() {
   const appointment = data?.appointment;
   const patient = data?.patient;
   const medical = data?.medical;
-  const price = appointment
-    ? formatRegionPrice(appointment.basePrice, patient?.region || user?.region, '').priceLabel.trim()
-    : '';
   const today = toDateKey(new Date());
 
   function openSheet(name) {
@@ -175,7 +171,6 @@ export default function DoctorReviewHistoryScreen() {
           treatment: appointment.treatment,
           department: appointment.department,
           duration: appointment.duration,
-          price,
           doctorName: appointment.doctorName,
           doctorSpecialty: appointment.doctorSpecialty,
           dateLabel: appointment.dateLabel,
@@ -241,7 +236,6 @@ export default function DoctorReviewHistoryScreen() {
                 <Row label="Date" value={appointment.dateLabel} />
                 <Row label="Time" value={`${appointment.time} - ${appointment.endTime}`} />
                 <Row label="Duration" value={appointment.duration} />
-                <Row label="Price" value={price} />
                 {appointment.notes ? <Row label="Patient note" value={appointment.notes} /> : null}
                 {appointment.cancelReason ? <Row label="Cancel reason" value={appointment.cancelReason} /> : null}
                 {appointment.visitNotes ? <Row label="Visit notes" value={appointment.visitNotes} /> : null}

@@ -174,7 +174,6 @@ export default function AddTreatmentScreen() {
   const departments = route.params?.departments?.length
     ? route.params.departments
     : DEFAULT_DEPARTMENTS;
-  const currency = route.params?.currency || 'AED';
   const editing = route.params?.mode === 'edit' && route.params?.treatment?.id;
   const seed = editing ? route.params.treatment : null;
 
@@ -182,9 +181,6 @@ export default function AddTreatmentScreen() {
   const [description, setDescription] = useState(seed?.description || '');
   const [department, setDepartment] = useState(seed?.department || seed?.category || '');
   const [departmentOpen, setDepartmentOpen] = useState(false);
-  const [price, setPrice] = useState(
-    seed?.price != null && Number.isFinite(Number(seed.price)) ? String(seed.price) : ''
-  );
   const [duration, setDuration] = useState(() => matchDurationOption(seed?.duration)?.label || '');
   const [durationMin, setDurationMin] = useState(
     () => matchDurationOption(seed?.duration)?.minutes || seed?.durationMin || null
@@ -206,11 +202,10 @@ export default function AddTreatmentScreen() {
     return Boolean(
       name.trim() &&
         department.trim() &&
-        String(price).trim() &&
         String(duration).trim() &&
         String(session).trim()
     );
-  }, [name, department, price, duration, session]);
+  }, [name, department, duration, session]);
 
   async function pickImage() {
     try {
@@ -243,11 +238,6 @@ export default function AddTreatmentScreen() {
       setError('Select a treatment department.');
       return;
     }
-    const priceNumber = Number(String(price).replace(/,/g, '').trim());
-    if (!Number.isFinite(priceNumber) || priceNumber < 0) {
-      setError('Enter a valid treatment price.');
-      return;
-    }
     if (!String(duration).trim()) {
       setError('Select treatment duration.');
       return;
@@ -268,7 +258,6 @@ export default function AddTreatmentScreen() {
         description: description.trim(),
         department: department.trim(),
         category: department.trim(),
-        price: priceNumber,
         duration: String(duration).trim(),
         durationMin: minutes,
         session: String(session).trim(),
@@ -447,16 +436,6 @@ export default function AddTreatmentScreen() {
                   </View>
                 )}
               </Pressable>
-            </View>
-
-            <View style={{ marginTop: s(16) }}>
-              <FieldLabel>Treatment Price</FieldLabel>
-              <RoundedInput
-                value={price}
-                onChangeText={setPrice}
-                keyboardType="decimal-pad"
-                placeholder={`Amount in ${currency}`}
-              />
             </View>
 
             <View style={{ marginTop: s(16) }}>

@@ -20,7 +20,6 @@ import { useRefreshOnFocus } from '../hooks/useRefreshOnFocus';
 import { formatAppointmentWhen } from '../components/BookingCalendar';
 import { clinicErrorMessage, fetchManagerPatient } from '../lib/clinic';
 import {
-  localizeAppointmentForRegion,
   normalizeRegionKey,
   REGION_CURRENCY,
 } from '../lib/regionPricing';
@@ -79,9 +78,6 @@ function AppointmentCard({ item, currency = 'AED', onPress }) {
           </Text>
           <Text style={styles.aptMeta} numberOfLines={1}>
             {item.department || 'Clinic'} - {item.duration || '30 Minutes'}
-          </Text>
-          <Text style={[styles.aptPrice, brandButtonText, { color: BRAND_BG }]}>
-            {item.priceLabel || `${currency} 500 Per Session`}
           </Text>
         </View>
         <View
@@ -183,8 +179,8 @@ export default function ManagerPatientDetailScreen() {
   const localized = useMemo(() => {
     const region = normalizeRegionKey(activeRegion || item?.region || 'UAE');
     const currency = REGION_CURRENCY[region] || item?.currency || 'AED';
-    const upcoming = (item?.upcoming || []).map((apt) => localizeAppointmentForRegion(apt, region));
-    const completed = (item?.completed || []).map((apt) => localizeAppointmentForRegion(apt, region));
+    const upcoming = item?.upcoming || [];
+    const completed = item?.completed || [];
     return {
       region,
       currency,
