@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from '../components/AppText';
 import { useSession } from '../context/SessionContext';
 import { auth } from '../lib/firebase';
-import { markPatientOnboardingDone } from '../lib/patientOnboarding';
+import { markPatientOnboardingDone, patientProfileReady } from '../lib/patientOnboarding';
 import { colors } from '../theme';
 
 const STEPS = [
@@ -34,13 +34,32 @@ const STEPS = [
 
 export default function PatientOnboardingScreen() {
   const navigation = useNavigation();
+  const route = useRoute();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { user } = useSession();
   const [index, setIndex] = useState(0);
+  const profileReadyRef = useRef(null);
   const step = STEPS[index];
   const isLast = index === STEPS.length - 1;
   const dots = useMemo(() => STEPS.map((item) => item.key), []);
+  const uid = route.params?.uid || user?.uid || auth.currentUser?.uid || null;
+  const email = route.params?.email || user?.email || auth.currentUser?.email || '';
+  const fullName = route.params?.fullName || user?.name || auth.currentUser?.displayName || '';
+
+  useEffect(() => {
+    let cancelled = false;
+    patientProfileReady(uid)
+      .then((ready) => {
+        if (!cancelled) profileReadyRef.current = ready;
+      })
+      .catch(() => {
+        if (!cancelled) profileReadyRef.current = false;
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [uid]);
 
   const sidePad = Math.max(24, width * 0.06);
   // Sized so "Deliver The Best Patient" fits on one line on iOS and Android
@@ -51,11 +70,13 @@ export default function PatientOnboardingScreen() {
   // Lifts the Next button, dots and bottom description a little higher
   const bottomLift = Math.max(height * 0.03, 20);
 
-  function finish() {
-    // Navigate immediately — persist onboarding flag in the background (faster on iOS).
-    navigation.replace('PatientTabs');
-    const uid = user?.uid || auth.currentUser?.uid;
+  async function finish() {
+    // Persist onboarding flag in the background (faster on iOS).
     markPatientOnboardingDone(uid).catch(() => {});
+    const ready =
+      profileReadyRef.current == null ? await patientProfileReady(uid).catch(() => false) : profileReadyRef.current;
+    const params = { email, fullName, uid };
+    navigation.replace(ready ? 'PatientTabs' : 'CreateProfile', params);
   }
 
   function onNext() {

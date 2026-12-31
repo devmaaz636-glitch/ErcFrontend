@@ -27,8 +27,7 @@ import {
 } from '../lib/auth';
 import { setKeepSignedIn } from '../lib/keepSignedIn';
 import { auth } from '../lib/firebase';
-import { getAuthenticatedUserProfile, getUserProfile, saveSignedInUser, withTimeout } from '../lib/users';
-import { hasCompletePatientProfile, isPatientProfileComplete } from '../lib/patientOnboarding';
+import { saveSignedInUser } from '../lib/users';
 import { useSession } from '../context/SessionContext';
 import { colors } from '../theme';
 
@@ -237,22 +236,11 @@ export default function SignInScreen() {
         email: auth.currentUser.email || nextEmail,
       }).catch(() => {});
 
-      const uid = auth.currentUser.uid;
-      // The backend is authoritative; Firestore is only a short fallback so a
-      // slow connection cannot hold up sign-in.
-      const [localComplete, backendProfile] = await Promise.all([
-        isPatientProfileComplete(uid),
-        getAuthenticatedUserProfile().catch(() => null),
-      ]);
-      let profileComplete = localComplete || hasCompletePatientProfile(backendProfile);
-      if (!profileComplete) {
-        const firestoreProfile = await withTimeout(getUserProfile(uid), 3000).catch(() => null);
-        profileComplete = hasCompletePatientProfile(firestoreProfile);
-      }
-      navigation.replace(profileComplete ? 'PatientTabs' : 'CreateProfile', {
+      // New and returning patients always see onboarding after Sign In (including post-logout).
+      navigation.replace('PatientOnboarding', {
         email: auth.currentUser.email || nextEmail,
         fullName: auth.currentUser.displayName || '',
-        uid,
+        uid: auth.currentUser.uid,
       });
       return;
       }
