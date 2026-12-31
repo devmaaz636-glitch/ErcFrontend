@@ -281,10 +281,13 @@ export function clinicMapImageUrl(clinic, width = 640, height = 280) {
 
 /** Interactive OpenStreetMap embed for the selected clinic coords. */
 export function clinicMapEmbedHtml(clinic) {
-  const lat = Number(clinic?.lat ?? 25.2116);
-  const lng = Number(clinic?.lng ?? 55.2534);
-  const title = String(clinic?.name || 'Enfield Royal Clinic').replace(/[<>&"']/g, '');
-  const city = String(clinic?.city || '').replace(/[<>&"']/g, '');
+  const num = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
+  const lat = num(clinic?.lat, 25.2116);
+  const lng = num(clinic?.lng, 55.2534);
+  // These go inside a JavaScript string in the page: drop quotes, tags, backslashes, line breaks.
+  const clean = (text) => String(text || '').replace(/[<>&"'`$\\\u0000-\u001f\u2028\u2029]/g, '');
+  const title = clean(clinic?.name || 'Enfield Royal Clinic');
+  const city = clean(clinic?.city);
   return `<!DOCTYPE html>
 <html>
 <head>

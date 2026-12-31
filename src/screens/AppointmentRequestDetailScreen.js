@@ -2,7 +2,7 @@ import PersonImage from '../components/PersonImage';
 import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
-import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Text from '../components/AppText';
@@ -440,7 +440,8 @@ export default function AppointmentRequestDetailScreen() {
       </ScrollView>
 
       <Modal visible={Boolean(outcome) || reasonModal} transparent animationType="fade" onRequestClose={() => setReasonModal(false)}>
-        <View style={modalStyles.backdrop}>
+        {/* The keyboard must not hide the reason box and the send button on small phones. */}
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={modalStyles.backdrop}>
           <View style={modalStyles.dialog}>
             {outcome ? (
               <>
@@ -511,7 +512,7 @@ export default function AppointmentRequestDetailScreen() {
               </>
             )}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
