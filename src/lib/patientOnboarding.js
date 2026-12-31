@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getAuthenticatedUserProfile, getUserProfile, withTimeout } from './users';
 
 const keyFor = (uid) => `@erc/patient-onboarding-done:${uid || 'guest'}`;
 const PENDING_KEY = '@erc/patient-pending-onboarding-email';
@@ -71,4 +72,16 @@ export async function patientMustSeeOnboarding(email, uid) {
     /* ignore */
   }
   return !(await isPatientOnboardingDone(uid));
+}
+
+/** True when the patient already has region + gender saved. */
+export async function patientProfileReady(uid) {
+  if (!uid) return false;
+  const [localComplete, backendProfile] = await Promise.all([
+    isPatientProfileComplete(uid),
+    getAuthenticatedUserProfile().catch(() => null),
+  ]);
+  if (localComplete || hasCompletePatientProfile(backendProfile)) return true;
+  const firestoreProfile = await withTimeout(getUserProfile(uid), 3000).catch(() => null);
+  return hasCompletePatientProfile(firestoreProfile);
 }

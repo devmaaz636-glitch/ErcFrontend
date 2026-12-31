@@ -23,6 +23,7 @@ import { NotificationsProvider } from './src/context/NotificationsContext';
 import { PatientDataProvider } from './src/context/PatientDataContext';
 import { colors } from './src/theme';
 import { navigationRef } from './src/lib/navigationRef';
+import ErrorBoundary from './src/components/ErrorBoundary';
 import MainTabs from './src/navigation/MainTabs';
 import ManagerTabs from './src/navigation/ManagerTabs';
 import DoctorTabs from './src/navigation/DoctorTabs';
@@ -88,6 +89,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <ErrorBoundary>
       <SessionProvider>
         <ClinicDataProvider>
           <NotificationsProvider>
@@ -307,6 +309,7 @@ export default function App() {
           </NotificationsProvider>
         </ClinicDataProvider>
       </SessionProvider>
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }
