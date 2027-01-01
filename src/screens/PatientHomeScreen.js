@@ -553,7 +553,7 @@ export default function PatientHomeScreen() {
               </ScrollView>
 
               <View
-                style={{
+                style={{     
                   flexDirection: 'row',
                   justifyContent: 'center',
                   alignItems: 'center',
